@@ -49,7 +49,8 @@ class AzureSDKForCppConan(ConanFile):
 
     def requirements(self):
         self.requires("openssl/[>=1.1 <4]")
-        self.requires("libxml2/[>=2.12.5 <3]")
+        if self.settings.os != "Windows":
+            self.requires("libxml2/[>=2.12.5 <3]")
 
         if self.settings.os == "Windows":
             # wil is always required on windows since azure-identity can't be disabled via cmake.
