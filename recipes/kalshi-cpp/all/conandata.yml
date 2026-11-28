@@ -1,4 +1,4 @@
 sources:
-  "0.9.9":
-    url: "https://github.com/Reddimus/kalshi-cpp/archive/refs/tags/v0.9.9.tar.gz"
-    sha256: "ce6594e35636efdd4eccc561e638281db7ed404b25ec359c6598f871288482d7"
+  "0.9.10":
+    url: "https://github.com/Reddimus/kalshi-cpp/archive/refs/tags/v0.9.10.tar.gz"
+    sha256: "ad5cd193ad64efe4b9168f7cd81ac797569b416375c1dbb982f21e342e0ccbbc"
