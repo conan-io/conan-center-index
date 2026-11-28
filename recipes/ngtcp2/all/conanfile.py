@@ -35,8 +35,8 @@ class NgTcp2Conan(ConanFile):
             self.options.rm_safe("fPIC")
 
     def requirements(self):
-        if self.options.get_safe("enable_openssl", False):
-            self.requires("openssl/3.6.5")
+        if self.options.enable_openssl:
+             self.requires("openssl/[>=1.1 <4]")
 
     def layout(self):
         cmake_layout(self, src_folder="src")
@@ -44,15 +44,12 @@ class NgTcp2Conan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["ENABLE_LIB_ONLY"] = True
+        tc.cache_variables["ENABLE_SHARED_LIB"] = self.options.shared
+        tc.cache_variables["ENABLE_STATIC_LIB"] = not self.options.shared
+
         if self.options.enable_openssl:
             tc.cache_variables["ENABLE_OPENSSL"] = True
             tc.cache_variables["HAVE_SSL_SET_QUIC_TLS_CBS"] = True
-        if self.options.shared:
-            tc.cache_variables["ENABLE_SHARED_LIB"] = True
-            tc.cache_variables["ENABLE_STATIC_LIB"] = False
-        else:
-            tc.cache_variables["ENABLE_SHARED_LIB"] = False
-            tc.cache_variables["ENABLE_STATIC_LIB"] = True
 
         tc.generate()
         tc = CMakeDeps(self)
