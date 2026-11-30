@@ -1,4 +1,4 @@
 sources:
   "0.5.0":
-    url: "https://github.com/xDimon/soralog/archive/68d5f6b8c2fc2c5ee47fa07196097e570f21a229.tar.gz"
-    sha256: "ea13d49e7b196fce1ceb0263baa2454e53bcedcb872584b7bad5ea084f73683f"
+    url: "https://github.com/xDimon/soralog/archive/refs/tags/v0.5.0.tar.gz"
+    sha256: "54651498972eb2fda0b0e23da6a86c3f9d8868ef356e86cffcd2e4f8a204ecd2"
