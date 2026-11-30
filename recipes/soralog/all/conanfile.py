@@ -2,6 +2,7 @@ from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
+from conan.tools.scm import Version
 import os
 
 required_conan_version = ">=2.1"
@@ -132,6 +133,12 @@ class SoralogConan(ConanFile):
         self.cpp_info.components["fallback_configurator"].set_property("cmake_target_aliases", ["soralog::fallback"])
         self.cpp_info.components["fallback_configurator"].libs = ["fallback_configurator"]
         self.cpp_info.components["fallback_configurator"].requires = ["configurator", "logging_system"]
+
+        if Version(self.version) >= "0.5.0":
+            self.cpp_info.components["simple_logger"].set_property("cmake_target_name", "soralog::simple_logger")
+            self.cpp_info.components["simple_logger"].set_property("cmake_target_aliases", ["soralog::simple"])
+            self.cpp_info.components["simple_logger"].libs = ["simple_logger"]
+            self.cpp_info.components["simple_logger"].requires = ["logging_system", "sink_to_console", "sink_to_file"]
 
         self.cpp_info.components["soralog"].set_property("cmake_target_name", "soralog::soralog")
         self.cpp_info.components["soralog"].libs = ["soralog"]
