@@ -1,4 +1,5 @@
 sources:
-  "0.13.0":
-    url: "https://api.github.com/repos/axisvela/praxo-core/tarball/c/v0.13.0"
-    sha256: "5862b3f7a7ab82fa5535834aaba253faf0e5ede4999190afa422be647843c079"
+  "0.16.0":
+    url: "https://api.github.com/repos/axisvela/praxo-core/tarball/e30af3a2e0b36805997b3eb7120d7d7793ffa9af"
+    sha256: "8787616cea8a710f7c686f53d67d58c2d504a6919c4917552dc88e81650e6656"
+
