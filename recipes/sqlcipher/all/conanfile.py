@@ -95,6 +95,9 @@ class SqlcipherConan(ConanFile):
 
     def _generate_msvc(self):
         tc = NMakeToolchain(self)
+        if not self.options.shared and (Version(self.version) > "4.6.1" or self.settings.arch == "x86"):
+            # INFO: Mimic FOR_WIN10 to avoid regression and breaking consumers
+            tc.extra_cflags.append("-guard:cf")
         env = tc.environment()
         crypto_dep = self.dependencies[str(self.options.crypto_library)].cpp_info
         env.define("TLIBS", " ".join(lib + ".lib" for lib in crypto_dep.libs + crypto_dep.system_libs))
@@ -103,6 +106,12 @@ class SqlcipherConan(ConanFile):
         env.define("NO_TCL", "1")
         env.define("USE_AMALGAMATION", "1")
         opt_feature_flags = ["-DSQLCIPHER_CRYPTO_OPENSSL"]
+        if not self.options.shared:
+            # INFO: Mimic FOR_WIN10 to avoid regression and breaking consumers
+            opt_feature_flags += [
+                "-DSQLITE_ENABLE_FTS4=1",
+                "-DSQLITE_ENABLE_API_ARMOR=1",
+            ]
         tc.extra_ldflags.append("-lcrypto")
         if self.options.enable_column_metadata:
             opt_feature_flags.append("-DSQLITE_ENABLE_COLUMN_METADATA")
