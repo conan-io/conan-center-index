@@ -46,9 +46,8 @@ class SoralogConan(ConanFile):
         tc.cache_variables["PACKAGE_MANAGER"] = "none"
         tc.generate()
         deps = CMakeDeps(self)
-        if self.dependencies["fmt"].options.header_only:
-            # Upstream links to fmt::fmt, header-only fmt is fmt::fmt-header-only
-            deps.set_property("fmt", "cmake_target_aliases", ["fmt::fmt"])
+        # Upstream links to fmt::fmt, header-only fmt is fmt::fmt-header-only
+        deps.set_property("fmt", "cmake_target_name", "fmt::fmt")
         deps.generate()
 
     def build(self):
