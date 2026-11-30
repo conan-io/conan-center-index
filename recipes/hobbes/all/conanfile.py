@@ -1,13 +1,10 @@
-import io
-import json
 import os
-import re
 
 from conan import ConanFile
-from conan.errors import ConanException, ConanInvalidConfiguration
+from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, load, save
+from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 
 required_conan_version = ">=2.0.9"
 
@@ -57,6 +54,9 @@ class HobbesConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        # the C++ standard is the profile's to set
+        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
+                        "set(CMAKE_CXX_STANDARD 17)", "")
 
     def generate(self):
         deps = CMakeDeps(self)
@@ -83,44 +83,18 @@ class HobbesConan(ConanFile):
     def build(self):
         cmake = CMake(self)
         cmake.configure()
-        # not the default target, which is also the test suite
-        cmake.build(target="hobbes-pic" if self.options.fPIC else "hobbes")
-        cmake.build(target="hi")
-        cmake.build(target="hog")
-
-    def _llvm_config(self, *args):
-        """Ask the llvm-config that CMakeLists.txt found (and linked hobbes by) a question."""
-        cache = load(self, os.path.join(self.build_folder, "CMakeCache.txt"))
-        found = re.search(r"^llvm-config:FILEPATH=(.+)$", cache, re.MULTILINE)
-        if not found or found.group(1).endswith("-NOTFOUND"):
-            raise ConanException("can't tell which llvm-config hobbes was built with")
-        out = io.StringIO()
-        self.run('"%s" %s' % (found.group(1), " ".join(args)), stdout=out)
-        return out.getvalue().split()
-
-    def _llvm_libs(self):
-        """The LLVM libraries a program that links this package needs.
-
-        That is the libraries of the components hobbes uses, not all of LLVM
-        (which would bring in, for one, the line editor and the terminal
-        library under it). llvm-config knows which those are, so it is asked
-        now -- the same llvm-config, for the same components, as
-        CMakeLists.txt -- and the answer is kept with the package.
-        """
-        components = ["ipo", "aarch64" if self.settings.arch == "armv8" else "x86", "mcjit", "orcjit"]
-        libs = self._llvm_config("--libs", "--link-static", *components)
-        return [l[2:] for l in libs if l.startswith("-l")]
+        cmake.build()
 
     def package(self):
         copy(self, "LICENSE.md", self.source_folder, os.path.join(self.package_folder, "licenses"))
         copy(self, "NOTICE.md", self.source_folder, os.path.join(self.package_folder, "licenses"))
-        copy(self, "*.H", os.path.join(self.source_folder, "include"), os.path.join(self.package_folder, "include"))
-        lib = "libhobbes-pic.a" if self.options.fPIC else "libhobbes.a"
-        copy(self, lib, self.build_folder, os.path.join(self.package_folder, "lib"), keep_path=False)
-        for tool in ("hi", "hog"):
-            copy(self, tool, self.build_folder, os.path.join(self.package_folder, "bin"), keep_path=False)
-        save(self, os.path.join(self.package_folder, "lib", "hobbes-llvm.json"),
-             json.dumps({"libs": self._llvm_libs()}, indent=2))
+        cmake = CMake(self)
+        cmake.install()
+        # hobbes installs both of its libraries, its test suite and its scripts
+        rm(self, "libhobbes.a" if self.options.fPIC else "libhobbes-pic.a",
+           os.path.join(self.package_folder, "lib"))
+        rm(self, "hobbes-test", os.path.join(self.package_folder, "bin"))
+        rmdir(self, os.path.join(self.package_folder, "scripts"))
 
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "hobbes")
@@ -128,6 +102,13 @@ class HobbesConan(ConanFile):
         self.cpp_info.libs = ["hobbes-pic" if self.options.fPIC else "hobbes"]
         if self.settings.os in ("Linux", "FreeBSD"):
             self.cpp_info.system_libs = ["pthread", "dl", "rt"]
-        llvm = json.loads(load(self, os.path.join(self.package_folder, "lib", "hobbes-llvm.json")))
-        # (each LLVM library is a component of the llvm-core package)
-        self.cpp_info.requires = ["zlib::zlib"] + ["llvm-core::" + lib for lib in llvm["libs"]]
+        # the LLVM components CMakeLists.txt asks llvm-config for (ipo, mcjit,
+        # orcjit and the native target); llvm-core's own components bring the rest
+        target = "AArch64" if self.settings.arch == "armv8" else "X86"
+        llvm = ["LLVMipo", "LLVMMCJIT", "LLVMOrcJIT"]
+        parts = ["CodeGen", "AsmParser", "Disassembler", "Desc", "Info"]
+        if target == "X86":
+            # llvm-config's "x86" includes it; AArch64 has no such component
+            parts.append("TargetMCA")
+        llvm += [f"LLVM{target}{part}" for part in parts]
+        self.cpp_info.requires = ["zlib::zlib"] + ["llvm-core::" + lib for lib in llvm]
