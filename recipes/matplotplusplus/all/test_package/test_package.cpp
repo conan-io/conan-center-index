@@ -1,11 +1,8 @@
+#include <tuple>
+#include <iostream>
 #include <matplot/matplot.h>
-#include <vector>
-
 int main() {
-    auto f = matplot::figure(true); // quiet mode: prevents opening a window
-    std::vector<double> x = {1.0, 2.0, 3.0, 4.0};
-    std::vector<double> y = {1.0, 4.0, 9.0, 16.0};
-    auto p = matplot::plot(x, y);
-    p->line_width(2);
+    const std::tuple<int, int, int> version = matplot::backend::gnuplot::gnuplot_version();
+    std::cout << "Gnuplot version: " << std::get<0>(version) << "." << std::get<1>(version) << "." << std::get<2>(version) << std::endl;
     return 0;
 }
