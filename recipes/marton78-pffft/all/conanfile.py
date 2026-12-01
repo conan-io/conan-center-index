@@ -28,13 +28,6 @@ class Marton78PffftConan(ConanFile):
     }
     implements = ["auto_shared_fpic"]
 
-    def configure(self):
-        if self.options.shared:
-            self.options.rm_safe("fPIC")
-        # The public API is C. pfdsp is implemented in C++, with the C++ standard
-        # fixed by upstream, so only the C++ runtime matters.
-        self.settings.rm_safe("compiler.cppstd")
-
     def layout(self):
         cmake_layout(self, src_folder="src")
 
