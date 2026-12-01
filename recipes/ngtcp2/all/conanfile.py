@@ -33,6 +33,8 @@ class NgTcp2Conan(ConanFile):
     def configure(self):
         if self.options.shared:
             self.options.rm_safe("fPIC")
+        self.settings.rm_safe("compiler.cppstd")
+        self.settings.rm_safe("compiler.libcxx")
 
     def requirements(self):
         if self.options.enable_openssl:
@@ -46,10 +48,8 @@ class NgTcp2Conan(ConanFile):
         tc.cache_variables["ENABLE_LIB_ONLY"] = True
         tc.cache_variables["ENABLE_SHARED_LIB"] = self.options.shared
         tc.cache_variables["ENABLE_STATIC_LIB"] = not self.options.shared
-
-        if self.options.enable_openssl:
-            tc.cache_variables["ENABLE_OPENSSL"] = True
-            tc.cache_variables["HAVE_SSL_SET_QUIC_TLS_CBS"] = True
+        tc.cache_variables["ENABLE_OPENSSL"] = self.options.enable_openssl
+        tc.cache_variables["HAVE_SSL_SET_QUIC_TLS_CBS"] = self.options.enable_openssl
 
         tc.generate()
         tc = CMakeDeps(self)
@@ -74,8 +74,8 @@ class NgTcp2Conan(ConanFile):
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
 
     def package_info(self):
-        self.cpp_info.components["ngtcp2"].libs = ["ngtcp2"]
+        self.cpp_info.components["libngtcp2"].libs = ["ngtcp2"]
 
         if self.options.enable_openssl:
             self.cpp_info.components["crypto_ossl"].libs = ["ngtcp2_crypto_ossl"]
-            self.cpp_info.components["crypto_ossl"].requires = ["ngtcp2"]
+            self.cpp_info.components["crypto_ossl"].requires = ["libngtcp2"]
