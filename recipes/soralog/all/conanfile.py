@@ -134,11 +134,10 @@ class SoralogConan(ConanFile):
         self.cpp_info.components["fallback_configurator"].libs = ["fallback_configurator"]
         self.cpp_info.components["fallback_configurator"].requires = ["configurator", "logging_system"]
 
-        if Version(self.version) >= "0.5.0":
-            self.cpp_info.components["simple_logger"].set_property("cmake_target_name", "soralog::simple_logger")
-            self.cpp_info.components["simple_logger"].set_property("cmake_target_aliases", ["soralog::simple"])
-            self.cpp_info.components["simple_logger"].libs = ["simple_logger"]
-            self.cpp_info.components["simple_logger"].requires = ["logging_system", "sink_to_console", "sink_to_file"]
+        self.cpp_info.components["simple_logger"].set_property("cmake_target_name", "soralog::simple_logger")
+        self.cpp_info.components["simple_logger"].set_property("cmake_target_aliases", ["soralog::simple"])
+        self.cpp_info.components["simple_logger"].libs = ["simple_logger"]
+        self.cpp_info.components["simple_logger"].requires = ["logging_system", "sink_to_console", "sink_to_file"]
 
         self.cpp_info.components["soralog"].set_property("cmake_target_name", "soralog::soralog")
         self.cpp_info.components["soralog"].libs = ["soralog"]
