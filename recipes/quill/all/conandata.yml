@@ -1,4 +1,7 @@
 sources:
+  "14.0.0":
+    url: "https://github.com/odygrd/quill/releases/download/v14.0.0/quill-14.0.0.zip"
+    sha256: "29eb5573512f308f46c7df9a5cb09e37bbd66b5b3cbb63b17c7e1b0848a6bc13"
   "13.1.0":
     url: "https://github.com/odygrd/quill/releases/download/v13.1.0/quill-13.1.0.zip"
     sha256: "f4dbdc05f4cb65964a46cfd0b0a3f6508cadd9f1022dd50f026bf207d3f5e183"
