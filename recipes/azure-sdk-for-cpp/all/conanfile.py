@@ -11,7 +11,7 @@ required_conan_version = ">=2.1"
 class AzureSDKForCppConan(ConanFile):
     name = "azure-sdk-for-cpp"
     description = "Microsoft Azure Storage Client Library for C++"
-    license = "Apache-2.0"
+    license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://github.com/Azure/azure-sdk-for-cpp"
     topics = ("azure", "cpp", "cross-platform", "microsoft", "cloud")
@@ -49,7 +49,8 @@ class AzureSDKForCppConan(ConanFile):
 
     def requirements(self):
         self.requires("openssl/[>=1.1 <4]")
-        self.requires("libxml2/[>=2.12.5 <3]")
+        if self.settings.os != "Windows":
+            self.requires("libxml2/[>=2.12.5 <3]")
 
         if self.settings.os == "Windows":
             # wil is always required on windows since azure-identity can't be disabled via cmake.
@@ -120,6 +121,8 @@ class AzureSDKForCppConan(ConanFile):
         copy(self, "LICENSE.txt",
              dst=os.path.join(self.package_folder, "licenses"),
              src=self.source_folder)
+        copy(self, "NOTICE.txt", os.path.join(self.source_folder, "sdk", "core", "azure-core"),
+              os.path.join(self.package_folder, "licenses"))
 
         cmake = CMake(self)
         cmake.install()
@@ -133,13 +136,17 @@ class AzureSDKForCppConan(ConanFile):
         self.cpp_info.components["azure-core"].set_property("cmake_target_name", "Azure::azure-core")
         self.cpp_info.components["azure-core"].libs = ["azure-core"]
 
-        self.cpp_info.components["azure-core"].requires.extend(["openssl::openssl", "libxml2::libxml2"])
+        self.cpp_info.components["azure-core"].requires.append("openssl::openssl")
+        if self.settings.os == "Windows":
+            self.cpp_info.components["azure-core"].system_libs = ["bcrypt", "crypt32"]
 
         if self.settings.os == "Windows" and self.options.get_safe("transport_winhttp"):
             self.cpp_info.components["azure-core"].requires.append("wil::wil")
-            self.cpp_info.components["azure-core"].system_libs = ["winhttp"]
+            self.cpp_info.components["azure-core"].system_libs.append("winhttp")
         if self.options.transport_curl:
             self.cpp_info.components["azure-core"].requires.append("libcurl::libcurl")
+            if self.settings.os == "Windows":
+                self.cpp_info.components["azure-core"].system_libs.append("ws2_32")
 
         self.cpp_info.components["azure-storage-common"].set_property("cmake_target_name", "Azure::azure-storage-common")
         self.cpp_info.components["azure-storage-common"].libs = ["azure-storage-common"]
@@ -161,7 +168,7 @@ class AzureSDKForCppConan(ConanFile):
         self.cpp_info.components["azure-identity"].libs = ["azure-identity"]
         self.cpp_info.components["azure-identity"].requires = ["azure-core"]
         if self.settings.os == "Windows":
-            self.cpp_info.components["azure-identity"].system_requires = ["bcrypt", "crypt32"]
+            self.cpp_info.components["azure-identity"].system_libs = ["bcrypt", "crypt32"]
         else:
             self.cpp_info.components["azure-identity"].requires.append("openssl::openssl")
 
