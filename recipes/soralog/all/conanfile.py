@@ -30,9 +30,8 @@ class SoralogConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        # fmt and yaml-cpp types are used in public headers
         self.requires("fmt/[>=12 <13]", transitive_headers=True, transitive_libs=True)
-        self.requires("yaml-cpp/[>=0.8.0 <0.10.0]", transitive_headers=True)
+        self.requires("yaml-cpp/[>=0.8.0 <0.10.0]", transitive_headers=True, transitive_libs=True)
 
     def validate(self):
         check_min_cppstd(self, 20)
