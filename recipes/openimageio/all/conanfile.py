@@ -310,7 +310,7 @@ class OpenImageIOConan(ConanFile):
         # OpenImageIO::OpenImageIO_Util
         open_image_io_util = self._add_component("OpenImageIO_Util")
         open_image_io_util.libs = ["OpenImageIO_Util"]
-        boost_deps = ["boost::filesystem", "boost::thread", "boost::system", "boost::regex"]
+        boost_deps = ["boost::filesystem", "boost::thread", "boost::headers", "boost::regex"]
         open_image_io_util.requires = [
             *(boost_deps if Version(self.version) < "3.0" else []),
             "imath::imath",
