@@ -78,8 +78,7 @@ class Gtk4Conan(ConanFile):
                 self.requires("xorg/system")
             self.requires("libdrm/[>=2.4 <3]")
         elif self.settings.os == "Windows":
-            # DirectX headers is only consumed by source code, not exposed to consumers
-            self.requires("directx-headers/1.619.1", visible=False)
+            self.requires("directx-headers/1.619.1")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
