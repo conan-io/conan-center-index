@@ -3,7 +3,7 @@ from conan import ConanFile
 from conan.tools.files import get, rmdir, copy
 from conan.tools.cmake import CMakeToolchain, CMake, CMakeDeps, cmake_layout
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.4"
 
 class NgTcp2Conan(ConanFile):
     name = "ngtcp2"
