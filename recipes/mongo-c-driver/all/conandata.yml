@@ -1,7 +1,7 @@
 sources:
-  "2.5.10":
-    url: "https://github.com/mongodb/mongo-c-driver/releases/download/2.5.10/mongo-c-driver-2.5.10.tar.gz"
-    sha256: "4ffc91ffc7f9811446bbfa467ca3f89d4372f72c8a2c6a0830631a6da09d14d6"
+  "2.6.0":
+    url: "https://github.com/mongodb/mongo-c-driver/releases/download/2.6.0/mongo-c-driver-2.6.0.tar.gz"
+    sha256: "033edc3ee4e05206cb8863e6f4bd249b8366d0568b1ddb0712cff6b714a5ae76"
   "1.30.11":
     url: "https://github.com/mongodb/mongo-c-driver/releases/download/1.30.11/mongo-c-driver-1.30.11.tar.gz"
     sha256: "85765da33342c6ecd018ea9fccc587871c0f7278e4ade4a8a51812867149ee28"
