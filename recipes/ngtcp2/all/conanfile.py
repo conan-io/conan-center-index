@@ -76,7 +76,7 @@ class NgTcp2Conan(ConanFile):
     def package_info(self):
         self.cpp_info.components["libngtcp2"].libs = ["ngtcp2"]
         if not self.options.shared:
-            self.cpp_info.defines = ["NGTCP2_STATICLIB"]
+            self.cpp_info.components["libngtcp2"].defines = ["NGTCP2_STATICLIB"]
 
         if self.options.enable_openssl:
             self.cpp_info.components["crypto_ossl"].libs = ["ngtcp2_crypto_ossl"]
