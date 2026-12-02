@@ -1,0 +1,4 @@
+sources:
+  "1.0.0":
+    url: "https://github.com/mh185/allswap-memo-validator/archive/refs/tags/v1.0.0.tar.gz"
+    sha256: "11de6d1c889ce60236a37020ce2bae8934187b55364db39ad92f22bfef93c6a8"
