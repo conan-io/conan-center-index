@@ -1,9 +1,8 @@
 import os
-import textwrap
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, rmdir, save
+from conan.tools.files import copy, get, rmdir
 
 
 required_conan_version = ">=2.1"
@@ -24,11 +23,6 @@ class MatplotPlusPlusConan(ConanFile):
     default_options = {
         "shared": False,
         "fPIC": True,
-        # Enable these formats to avoid linker errors when linking matplot++
-        "cimg/*:enable_png": True,
-        "cimg/*:enable_tiff": True,
-        # Enable fftw threads since matplot++ expects it
-        "fftw/*:threads": True,
     }
     implements = ["auto_shared_fpic"]
 
@@ -38,7 +32,11 @@ class MatplotPlusPlusConan(ConanFile):
     def requirements(self):
         self.requires("nodesoup/cci.20200905")
         self.requires("cimg/[~3.3.2]")
-        self.requires("fftw/3.3.10")
+        self.requires("fftw/[~3.3.10]", options={"threads": True})
+        self.requires("libjpeg/[>=9e]")
+        self.requires("libtiff/[>=4.6.0 <5]")
+        self.requires("zlib/[>=1.2.11 <2]")
+        self.requires("libpng/[>=1.6 <2]")
 
     def validate(self):
         check_min_cppstd(self, 17)
@@ -48,11 +46,11 @@ class MatplotPlusPlusConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.variables["MATPLOTPP_BUILD_EXAMPLES"] = False
-        tc.variables["MATPLOTPP_WITH_SYSTEM_NODESOUP"] = True
-        tc.variables["MATPLOTPP_WITH_SYSTEM_CIMG"] = True
-        tc.variables["MATPLOTPP_WITH_OPENCV"] = False
-        tc.variables["MATPLOTPP_BUILD_WITH_SANITIZERS"] = False
+        tc.cache_variables["MATPLOTPP_BUILD_EXAMPLES"] = False
+        tc.cache_variables["MATPLOTPP_WITH_SYSTEM_NODESOUP"] = True
+        tc.cache_variables["MATPLOTPP_WITH_SYSTEM_CIMG"] = True
+        tc.cache_variables["MATPLOTPP_WITH_OPENCV"] = False
+        tc.cache_variables["MATPLOTPP_BUILD_WITH_SANITIZERS"] = False
         tc.generate()
 
         deps = CMakeDeps(self)
@@ -72,9 +70,20 @@ class MatplotPlusPlusConan(ConanFile):
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "Matplot++")
 
-        # Main matplot component
+        self.cpp_info.components["cimg"].set_property("cmake_target_name", "Matplot++::cimg")
+        self.cpp_info.components["cimg"].libdirs = []
+        self.cpp_info.components["cimg"].bindirs = []
+        self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png", "cimg_use_lapack", "cimg_use_blas", "cimg_use_fftw3", "cimg_display=0"]
+        self.cpp_info.components["cimg"].requires = ["cimg::cimg", "libjpeg::libjpeg", "libtiff::libtiff", "zlib::zlib", "libpng::libpng", "fftw::fftw"]
+
+        self.cpp_info.components["nodesoup"].set_property("cmake_target_name", "Matplot++::nodesoup")
+        self.cpp_info.components["nodesoup"].libdirs = []
+        self.cpp_info.components["nodesoup"].bindirs = []
+        self.cpp_info.components["nodesoup"].requires = ["nodesoup::nodesoup"]
+
         self.cpp_info.components["matplot"].set_property("cmake_target_name", "Matplot++::matplot")
         self.cpp_info.components["matplot"].libs = ["matplot"]
-        self.cpp_info.components["matplot"].requires = ["nodesoup::nodesoup", "cimg::cimg", "fftw::fftw"]
+        self.cpp_info.components["matplot"].defines = ["MATPLOT_BUILD_HIGH_RESOLUTION_WORLD_MAP"]
+        self.cpp_info.components["matplot"].requires = ["cimg", "nodesoup"]
 
         self.output.info("matplotplusplus requires gnuplot (>= 5.2.6) installed on PATH at runtime for rendering.")
