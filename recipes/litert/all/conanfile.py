@@ -6,6 +6,7 @@ from conan.tools.env import VirtualBuildEnv
 from conan.tools.files import (
     get,
     copy,
+    apply_conandata_patches,
     export_conandata_patches,
 )
 from conan.tools.scm import Git
@@ -64,6 +65,7 @@ class LiteRTConan(ConanFile):
             destination=self.source_folder,
             strip_root=True,
         )
+        apply_conandata_patches(self)
 
     def generate(self):
         tc = CMakeToolchain(self, generator="Ninja")
