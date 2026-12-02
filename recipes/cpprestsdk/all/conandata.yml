@@ -6,11 +6,6 @@ sources:
     url: "https://github.com/microsoft/cpprestsdk/archive/refs/tags/v2.10.19.tar.gz"
     sha256: "4b0d14e5bfe77ce419affd253366e861968ae6ef2c35ae293727c1415bd145c8"
 patches:
-  "2.10.21+cpprest-lts":
-    - patch_file: "patches/0004-compile-only-openssl-check.patch"
-      patch_type: "bugfix"
-      patch_description: "Compile the OpenSSL leak suppression check without linking, so that it configures with multi-config generators and MSVC Debug"
-      patch_source: "https://github.com/cpprest-lts/cpprestsdk/pull/75"
   "2.10.19":
     - patch_file: "patches/0003-find-cmake-targets.patch"
       patch_type: "conan"
