@@ -76,6 +76,8 @@ class CppRestSDKConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
+        # CMake checks that link the OpenSSL targets need the configuration that CMakeDeps generated
+        tc.cache_variables["CMAKE_TRY_COMPILE_CONFIGURATION"] = str(self.settings.build_type)
         # upstream CMakeLists.txt sets BUILD_SHARED_LIBS as a CACHE variable
         # TODO: remove if required_conan_version = ">=1.54.0"
         tc.variables["BUILD_SHARED_LIBS"] = self.options.shared
