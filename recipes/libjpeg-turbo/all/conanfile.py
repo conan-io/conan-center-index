@@ -108,6 +108,7 @@ class LibjpegTurboConan(ConanFile):
     def requirements(self):
         if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
             self.requires("zlib/[>=1.2.11 <2]")
+            self.requires("libspng/[>=0.7.4 <1]")
 
     def generate(self):
         env = VirtualBuildEnv(self)
@@ -126,6 +127,7 @@ class LibjpegTurboConan(ConanFile):
         tc.variables["WITH_TURBOJPEG"] = self.options.get_safe("turbojpeg", False)
         if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
             tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
+            tc.cache_variables["WITH_SYSTEM_SPNG"] = True
         if Version(self.version) < "3.2.0":
             tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
         tc.cache_variables["WITH_TOOLS"] = False
@@ -187,4 +189,4 @@ class LibjpegTurboConan(ConanFile):
             self.cpp_info.components["turbojpeg"].set_property("pkg_config_name", "libturbojpeg")
             self.cpp_info.components["turbojpeg"].libs = [f"turbojpeg{lib_suffix}"]
             if Version(self.version) >= "3.2.0":
-                self.cpp_info.components["turbojpeg"].requires = ["zlib::zlib"]
+                self.cpp_info.components["turbojpeg"].requires = ["zlib::zlib", "libspng::libspng"]
