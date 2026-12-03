@@ -452,15 +452,6 @@ class OpenSSLConan(ConanFile):
             # See https://github.com/conan-io/conan-center-index/issues/27424
             tc.extra_ldflags.append("-headerpad_max_install_names")
 
-        if self.settings.os == "Emscripten":
-            # Conan adds no optimization flags for emcc, so OpenSSL would be built at -O0
-            tc.extra_cflags.extend({
-                "Release": ["-O3"],
-                "RelWithDebInfo": ["-O2", "-g"],
-                "MinSizeRel": ["-Os"],
-                "Debug": ["-g"],
-            }.get(str(self.settings.build_type), []))
-
         self._create_targets(tc.cflags, tc.cxxflags, tc.defines, tc.ldflags)
         tc.generate(env)
 
@@ -488,7 +479,9 @@ class OpenSSLConan(ConanFile):
 
         bn_ops = ""
         if self.settings.os == "Emscripten":
-            # Use 64-bit multiplication for bignums, which WebAssembly supports natively
+            # 32-bit bignum limbs with 'unsigned long long' (64-bit) intermediates, see bn_ops in
+            # Configurations/README.md. wasm32 has native 64-bit integers (i64.mul). This is the bn_ops of
+            # OpenSSL's own linux-generic32 and gcc targets, which are commonly used to build OpenSSL for Emscripten.
             bn_ops = 'bn_ops => "BN_LLONG",'
 
         defines = '", "'.join(defines)
