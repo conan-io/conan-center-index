@@ -31,6 +31,8 @@ class PackageLVGLConan(ConanFile):
     def validate(self):
         if is_apple_os(self) and self.options.shared:
             raise ConanInvalidConfiguration("Can build as static library on Apple OS only. See https://github.com/lvgl/lvgl/issues/11099")
+        elif self.settings.os == "Windows" and self.options.shared:
+            raise ConanInvalidConfiguration("Shared builds are not supported on Windows. See https://github.com/lvgl/lvgl/issues/11107")
 
     def generate(self):
         tc = CMakeToolchain(self)
