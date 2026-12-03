@@ -3,6 +3,7 @@ from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
+from conan.errors import ConanInvalidConfiguration
 
 
 required_conan_version = ">=2.1"
@@ -39,6 +40,8 @@ class MatplotPlusPlusConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 17)
+        if not self.dependencies["fftw"].options.threads:
+            raise ConanInvalidConfiguration(f"{self.ref} requires fftw with threads. Install using -o 'fftw/*:threads=True'")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
