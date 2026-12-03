@@ -648,6 +648,9 @@ class QtConan(ConanFile):
                                            "armv8": "arm64-v8a",
                                            "x86": "x86",
                                            "x86_64": "x86_64"}.get(str(self.settings.arch))
+            # Qt resolves the Gradle dependencies of its Android JARs at configure time,
+            # without downloads only from an already populated Gradle cache
+            tc.cache_variables["QT_ALLOW_DOWNLOAD"] = True
 
         if self.options.sysroot:
             tc.variables["CMAKE_SYSROOT"] = self.options.sysroot
