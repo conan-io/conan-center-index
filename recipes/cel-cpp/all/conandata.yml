@@ -1,0 +1,16 @@
+sources:
+  "0.16.1":
+    cel-cpp:
+      url: "https://github.com/cel-expr/cel-cpp/archive/refs/tags/v0.16.1.tar.gz"
+      sha256: "6857282c68184e42c22cdb6cab33043ae53dfb87ba99127ded5f59431666f33d"
+    # CEL spec protos, at the revision pinned by the protovalidate-cc CMake build
+    cel-spec:
+      url: "https://github.com/google/cel-spec/archive/f027a86d2e5bf18f796be0c4373f637a61041cde.tar.gz"
+      sha256: "f98bf6c9b2e9cd78ceddaf8936d28a523cbacdca294210b4b6da2dbdebfbde4c"
+    googleapis:
+      url: "https://github.com/googleapis/googleapis/archive/6eb56cdf5f54f70d0dbfce051add28a35c1203ce.tar.gz"
+      sha256: "6321a7eac9e5280e7abca07ddf2cab9179cbd49a6828c26f4c7c73d5a45f39ad"
+    # ANTLR4 C++ runtime sources, built with ANTLR4CPP_USING_ABSEIL
+    antlr4:
+      url: "https://github.com/antlr/antlr4/archive/refs/tags/4.13.1.tar.gz"
+      sha256: "da20d487524d7f0a8b13f73a8dc326de7fc2e5775f5a49693c0a4e59c6b1410c"
