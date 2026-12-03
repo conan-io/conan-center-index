@@ -23,9 +23,6 @@ class HobbesConan(ConanFile):
     }
     default_options = {
         "fPIC": True,
-        # one terminal library in hi, not two: readline's default here is
-        # termcap, which defines the same symbols as the ncurses it also needs
-        "readline/*:with_library": "curses",
     }
 
     def layout(self):
@@ -57,6 +54,10 @@ class HobbesConan(ConanFile):
         # the C++ standard is the profile's to set
         replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
                         "set(CMAKE_CXX_STANDARD 17)", "")
+        # hi uses the terminal only through readline, which brings its own
+        # terminal library: nothing here calls curses
+        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
+                        "find_package(Curses REQUIRED)", "")
 
     def generate(self):
         deps = CMakeDeps(self)
