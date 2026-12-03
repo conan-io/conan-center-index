@@ -30,7 +30,6 @@ class MatplotPlusPlusConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("nodesoup/cci.20200905")
         self.requires("cimg/[~3.3.2]")
         self.requires("fftw/[~3.3.10]", options={"threads": True})
         self.requires("libjpeg/[>=9e]")
@@ -47,7 +46,6 @@ class MatplotPlusPlusConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["MATPLOTPP_BUILD_EXAMPLES"] = False
-        tc.cache_variables["MATPLOTPP_WITH_SYSTEM_NODESOUP"] = True
         tc.cache_variables["MATPLOTPP_WITH_SYSTEM_CIMG"] = True
         tc.cache_variables["MATPLOTPP_WITH_OPENCV"] = False
         tc.cache_variables["MATPLOTPP_BUILD_WITH_SANITIZERS"] = False
@@ -76,14 +74,12 @@ class MatplotPlusPlusConan(ConanFile):
         self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png", "cimg_use_lapack", "cimg_use_blas", "cimg_use_fftw3", "cimg_display=0"]
         self.cpp_info.components["cimg"].requires = ["cimg::cimg", "libjpeg::libjpeg", "libtiff::libtiff", "zlib::zlib", "libpng::libpng", "fftw::fftw"]
 
-        self.cpp_info.components["nodesoup"].set_property("cmake_target_name", "Matplot++::nodesoup")
-        self.cpp_info.components["nodesoup"].libdirs = []
-        self.cpp_info.components["nodesoup"].bindirs = []
-        self.cpp_info.components["nodesoup"].requires = ["nodesoup::nodesoup"]
-
         self.cpp_info.components["matplot"].set_property("cmake_target_name", "Matplot++::matplot")
         self.cpp_info.components["matplot"].libs = ["matplot"]
+        if not self.options.shared:
+            self.cpp_info.components["matplot"].libs.append("nodesoup")
+            self.cpp_info.components["matplot"].libdirs.append(os.path.join("lib", "Matplot++"))
         self.cpp_info.components["matplot"].defines = ["MATPLOT_BUILD_HIGH_RESOLUTION_WORLD_MAP"]
-        self.cpp_info.components["matplot"].requires = ["cimg", "nodesoup"]
+        self.cpp_info.components["matplot"].requires = ["cimg"]
 
         self.output.info("matplotplusplus requires gnuplot (>= 5.2.6) installed on PATH at runtime for rendering.")
