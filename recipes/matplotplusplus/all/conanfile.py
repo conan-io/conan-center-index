@@ -12,7 +12,7 @@ class MatplotPlusPlusConan(ConanFile):
     name = "matplotplusplus"
     description = "Matplot++: A C++ Graphics Library for Data Visualization"
     license = "MIT"
-    url = "https://github.com/alandefreitas/matplotplusplus"
+    url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://alandefreitas.github.io/matplotplusplus/"
     topics = ("graphics", "plotting", "visualization", "charts", "gnuplot")
     package_type = "library"
