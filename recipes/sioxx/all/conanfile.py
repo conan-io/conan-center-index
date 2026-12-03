@@ -83,10 +83,14 @@ class SioxxConan(ConanFile):
         self.cpp_info.set_property("cmake_file_name", "sioxx")
         self.cpp_info.set_property("cmake_target_name", "sioxx::sioxx")
         self.cpp_info.set_property("pkg_config_name", "sioxx")
-        self.cpp_info.requires = ["nlohmann_json::nlohmann_json"]
+        self.cpp_info.requires = [
+            "boost::headers",
+            "nlohmann_json::nlohmann_json",
+            "openssl::ssl",
+            "openssl::crypto",
+        ]
 
         if not self.options.shared:
-            self.cpp_info.requires.extend(["openssl::ssl", "openssl::crypto"])
             if self.settings.os == "Windows":
                 self.cpp_info.system_libs.extend(["ws2_32", "mswsock"])
             elif self.settings.os in ("Linux", "FreeBSD"):
