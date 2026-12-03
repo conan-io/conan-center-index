@@ -56,7 +56,8 @@ class PackageLVGLConan(ConanFile):
         cmake.build()
 
     def package(self):
-        copy(self, "LICENSE.txt", self.source_folder, os.path.join(self.package_folder, "licenses"))
+        copy(self, "LICENCE.txt", self.source_folder, os.path.join(self.package_folder, "licenses"))
+        copy(self, "LICENSE.txt", os.path.join(self.source_folder, "src", "libs", "thorvg"), os.path.join(self.package_folder, "licenses"))
         copy(self, "COPYRIGHTS.md", self.source_folder, os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
