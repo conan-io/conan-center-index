@@ -12,6 +12,7 @@ class TestPackageConan(ConanFile):
 
     def requirements(self):
         self.requires(self.tested_reference_str)
+        self.test_requires("nlohmann_json/3.12.0")
 
     def build(self):
         cmake = CMake(self)
