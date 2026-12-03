@@ -93,6 +93,10 @@ class LibjpegTurboConan(ConanFile):
         if self.options.get_safe("SIMD") and self.settings.arch in ["x86", "x86_64"]:
             self.tool_requires("nasm/2.15.05")
 
+        if not self.conf.get("tools.gnu:pkg_config", default=False, check_type=str) and self.version == "3.2.0":
+            # INFO: Version 3.2.0 uses pkg-config to detect spng. 3.2.1 uses cmake find_package
+            self.tool_requires("pkgconf/[>=2.1.0 <3]")
+
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
