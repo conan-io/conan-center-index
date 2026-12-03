@@ -11,21 +11,15 @@ required_conan_version = ">=2.4"
 
 class PackageLVGLConan(ConanFile):
     name = "lvgl"
-    description = "LVGL is a free, full-featured embedded UI library for small MCUs and 3D-capable MPUs, enhanced by LVGL Pro, a professional editor and tooling."
+    description = "LVGL is a free, full-featured embedded UI library for small MCUs and 3D-capable MPUs"
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://lvgl.io/"
     topics = ("display", "gui", "embedded", "graphics", "touchscreen")
     package_type = "library"
     settings = "os", "arch", "compiler", "build_type"
-    options = {
-        "shared": [True, False],
-        "fPIC": [True, False],
-    }
-    default_options = {
-        "shared": False,
-        "fPIC": True,
-    }
+    options = {"shared": [True, False], "fPIC": [True, False]}
+    default_options = {"shared": False, "fPIC": True}
     implements = ["auto_shared_fpic"]
 
     def layout(self):
