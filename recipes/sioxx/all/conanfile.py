@@ -35,14 +35,9 @@ class SioxxConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("boost/1.90.0", visible=False)
+        self.requires("boost/1.90.0")
         self.requires("nlohmann_json/3.12.0", transitive_headers=True)
-        self.requires(
-            "openssl/3.6.3",
-            transitive_headers=False,
-            transitive_libs=not self.options.shared,
-            visible=not self.options.shared,
-        )
+        self.requires("openssl/[>=3 <4]")
 
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.28]")
