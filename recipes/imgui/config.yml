@@ -1,7 +1,7 @@
 versions:
-  "1.93.0":
+  "1.93.1":
     folder: all
-  "1.93.0-docking":
+  "1.93.1-docking":
     folder: all
   "1.92.9b":
     folder: all
