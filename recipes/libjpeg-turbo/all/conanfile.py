@@ -106,7 +106,8 @@ class LibjpegTurboConan(ConanFile):
                self.options.libjpeg7_compatibility or self.options.libjpeg8_compatibility
 
     def requirements(self):
-        self.requires("zlib/[>=1.2.11 <2]")
+        if self.options.get_safe("turbojpeg", False):
+            self.requires("zlib/[>=1.2.11 <2]")
 
     def generate(self):
         env = VirtualBuildEnv(self)
@@ -123,7 +124,8 @@ class LibjpegTurboConan(ConanFile):
         tc.variables["WITH_JPEG7"] = self.options.libjpeg7_compatibility
         tc.variables["WITH_JPEG8"] = self.options.libjpeg8_compatibility
         tc.variables["WITH_TURBOJPEG"] = self.options.get_safe("turbojpeg", False)
-        tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
+        if self.options.get_safe("turbojpeg", False):
+            tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
         if Version(self.version) < "3.2.0":
             tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
         tc.cache_variables["WITH_TOOLS"] = False
