@@ -1,4 +1,4 @@
 sources:
-  "0.3.0":
-    url: "https://github.com/jfayot/sioxx/archive/refs/tags/v0.3.0.tar.gz"
-    sha256: "f41e084fd16c4d59ea8669173c5276f99d2d20be9a78c097e5568fac15352fdf"
+  "1.0.0":
+    url: "https://github.com/jfayot/sioxx/archive/refs/tags/v1.0.0.tar.gz"
+    sha256: "36b16e9463918ce20d5087e34566af1d4e6c115c23b3936a79e21a0a21a9d3aa"
