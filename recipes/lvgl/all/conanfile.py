@@ -1,6 +1,8 @@
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
+from conan.tools.apple import is_apple_os
+from conan.errors import ConanInvalidConfiguration
 import os
 
 
@@ -34,6 +36,10 @@ class PackageLVGLConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+
+    def validate(self):
+        if is_apple_os(self) and self.options.shared:
+            raise ConanInvalidConfiguration("Can build as static library on Apple OS only. See https://github.com/lvgl/lvgl/issues/11099")
 
     def generate(self):
         tc = CMakeToolchain(self)
