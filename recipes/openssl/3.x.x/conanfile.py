@@ -479,10 +479,12 @@ class OpenSSLConan(ConanFile):
 
         bn_ops = ""
         if self.settings.os == "Emscripten":
-            # 32-bit bignum limbs with 'unsigned long long' (64-bit) intermediates, see bn_ops in
-            # Configurations/README.md. wasm32 has native 64-bit integers (i64.mul). This is the bn_ops of
-            # OpenSSL's own linux-generic32 and gcc targets, which are commonly used to build OpenSSL for Emscripten.
-            bn_ops = 'bn_ops => "BN_LLONG",'
+            # 64-bit bignum limbs, as OpenSSL's linux-x32 target.
+            bn_ops = 'bn_ops => "SIXTY_FOUR_BIT",'
+
+            # L_ENDIAN enables the fast NIST curve reduction in
+            # https://github.com/openssl/openssl/blob/openssl-3.6.5/crypto/bn/bn_nist.c#L294-L300; wasm is little-endian.
+            defines = defines + ["L_ENDIAN"]
 
         defines = '", "'.join(defines)
         defines = 'defines => add("%s"),' % defines if defines else ""
