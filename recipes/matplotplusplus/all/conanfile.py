@@ -47,6 +47,7 @@ class MatplotPlusPlusConan(ConanFile):
         tc.cache_variables["MATPLOTPP_WITH_SYSTEM_CIMG"] = True
         tc.cache_variables["MATPLOTPP_WITH_OPENCV"] = False
         tc.cache_variables["MATPLOTPP_BUILD_WITH_SANITIZERS"] = False
+        tc.cache_variables["MATPLOTPP_BUILD_WITH_PEDANTIC_WARNINGS"] = False
         # INFO: Optional CImg plugins that upstream auto-detects and may consume from system
         tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_FFTW"] = True
         tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_LAPACK"] = True
