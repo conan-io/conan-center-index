@@ -16,7 +16,7 @@ class UniAlgoConan(ConanFile):
     description = "Unicode Algorithms Implementation for C/C++"
     license = ("MIT", "Unlicense")
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "https://github.com/uni-algo/uni-algo"
+    homepage = "https://github.com/jhtrace/uni-algo"
     topics = ("unicode", "utf-8", "utf-16", "header-only")
     settings = "os", "arch", "compiler", "build_type"
     package_type = "library"
@@ -50,6 +50,9 @@ class UniAlgoConan(ConanFile):
             del self.options.fPIC
 
     def configure(self):
+        if Version(self.version) >= "1.7.0":
+            # 1.7.0 ships the Unicode License v3 for the Unicode data it is built from
+            self.license = "(Unlicense OR MIT) AND Unicode-3.0"
         if self.options.header_only:
             self.options.rm_safe("fPIC")
             self.options.rm_safe("shared")
@@ -92,6 +95,8 @@ class UniAlgoConan(ConanFile):
 
     def package(self):
         copy(self, pattern="LICENSE.md", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
+        copy(self, pattern="LICENSE.txt", dst=os.path.join(self.package_folder, "licenses"),
+             src=os.path.join(self.source_folder, "include", "uni_algo", "impl", "data"))
         if self.options.header_only:
             copy(
                 self,
