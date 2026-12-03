@@ -1,4 +1,7 @@
 sources:
+  "1.15.0":
+    url: "https://github.com/resiprocate/resiprocate/archive/refs/tags/resiprocate-1.15.0.tar.gz"
+    sha256: "71e230b3c80d47b7bb2274bc54742a101429e02ba92738dc2fc04294622d3a61"
   "1.14.0":
     url: "https://github.com/resiprocate/resiprocate/archive/refs/tags/resiprocate-1.14.0.tar.gz"
     sha256: "f132e4d0fcae0c155f91e5dad608a9985e199e4e3c09b6029a70b1b3b6d0b156"
