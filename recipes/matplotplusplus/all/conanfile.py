@@ -32,7 +32,6 @@ class MatplotPlusPlusConan(ConanFile):
 
     def requirements(self):
         self.requires("cimg/[~3.3.2]")
-        self.requires("fftw/[~3.3.10]", options={"threads": True})
         self.requires("libjpeg/[>=9e]")
         self.requires("libtiff/[>=4.6.0 <5]")
         self.requires("zlib/[>=1.2.11 <2]")
@@ -40,8 +39,6 @@ class MatplotPlusPlusConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 17)
-        if not self.dependencies["fftw"].options.threads:
-            raise ConanInvalidConfiguration(f"{self.ref} requires fftw with threads. Install using -o 'fftw/*:threads=True'")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -52,6 +49,11 @@ class MatplotPlusPlusConan(ConanFile):
         tc.cache_variables["MATPLOTPP_WITH_SYSTEM_CIMG"] = True
         tc.cache_variables["MATPLOTPP_WITH_OPENCV"] = False
         tc.cache_variables["MATPLOTPP_BUILD_WITH_SANITIZERS"] = False
+        # INFO: Optional CImg plugins that upstream auto-detects and may consume from system
+        tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_FFTW"] = True
+        tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_LAPACK"] = True
+        tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_BLAS"] = True
+        tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_OpenCV"] = True
         tc.generate()
 
         deps = CMakeDeps(self)
@@ -74,8 +76,8 @@ class MatplotPlusPlusConan(ConanFile):
         self.cpp_info.components["cimg"].set_property("cmake_target_name", "Matplot++::cimg")
         self.cpp_info.components["cimg"].libdirs = []
         self.cpp_info.components["cimg"].bindirs = []
-        self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png", "cimg_use_lapack", "cimg_use_blas", "cimg_use_fftw3", "cimg_display=0"]
-        self.cpp_info.components["cimg"].requires = ["cimg::cimg", "libjpeg::libjpeg", "libtiff::libtiff", "zlib::zlib", "libpng::libpng", "fftw::fftw"]
+        self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png", "cimg_display=0"]
+        self.cpp_info.components["cimg"].requires = ["cimg::cimg", "libjpeg::libjpeg", "libtiff::libtiff", "zlib::zlib", "libpng::libpng"]
 
         self.cpp_info.components["matplot"].set_property("cmake_target_name", "Matplot++::matplot")
         self.cpp_info.components["matplot"].libs = ["matplot"]
