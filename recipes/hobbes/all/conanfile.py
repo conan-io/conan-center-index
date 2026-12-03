@@ -32,8 +32,7 @@ class HobbesConan(ConanFile):
         # hobbes's headers include LLVM's (hobbes/util/llvm.H), so its users compile against them too
         self.requires("llvm-core/19.1.7", transitive_headers=True)
         self.requires("zlib/[>=1.2.11 <2]")
-        # For hi's prompt only (and with it, the ncurses that readline draws
-        # the terminal with). It is linked into hi and not into the library,
+        # For hi's prompt only. It is linked into hi and not into the library,
         # so a user of the package neither sees nor links it.
         self.requires("readline/8.2", visible=False)
 
