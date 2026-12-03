@@ -74,10 +74,15 @@ class MatplotPlusPlusConan(ConanFile):
         self.cpp_info.components["cimg"].set_property("cmake_target_name", "Matplot++::cimg")
         self.cpp_info.components["cimg"].libdirs = []
         self.cpp_info.components["cimg"].bindirs = []
-        self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png", "cimg_display=0"]
+        self.cpp_info.components["cimg"].defines = ["cimg_use_jpeg", "cimg_use_tiff", "cimg_use_zlib", "cimg_use_png"]
         self.cpp_info.components["cimg"].requires = ["cimg::cimg", "libjpeg::libjpeg", "libtiff::libtiff", "zlib::zlib", "libpng::libpng"]
-        if self.settings.os in ["Linux", "FreeBSD"]:
-            self.cpp_info.components["cimg"].system_libs = ["pthread"]
+        if self.settings.os == "Windows":
+            self.cpp_info.components["cimg"].defines.append("cimg_display=2")
+            self.cpp_info.components["cimg"].system_libs = ["gdi32"]
+        else:
+            self.cpp_info.components["cimg"].defines.append("cimg_display=0")
+            if self.settings.os in ["Linux", "FreeBSD"]:
+                self.cpp_info.components["cimg"].system_libs = ["pthread"]
 
         self.cpp_info.components["matplot"].set_property("cmake_target_name", "Matplot++::matplot")
         self.cpp_info.components["matplot"].libs = ["matplot"]
