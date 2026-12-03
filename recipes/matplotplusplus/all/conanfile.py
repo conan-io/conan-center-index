@@ -89,10 +89,16 @@ class MatplotPlusPlusConan(ConanFile):
 
         self.cpp_info.components["matplot"].set_property("cmake_target_name", "Matplot++::matplot")
         self.cpp_info.components["matplot"].libs = ["matplot"]
-        if not self.options.shared:
-            self.cpp_info.components["matplot"].libs.append("nodesoup")
-            self.cpp_info.components["matplot"].libdirs.append(os.path.join("lib", "Matplot++"))
         self.cpp_info.components["matplot"].defines = ["MATPLOT_BUILD_HIGH_RESOLUTION_WORLD_MAP"]
         self.cpp_info.components["matplot"].requires = ["cimg"]
+
+        if not self.options.shared:
+            # INFO: The vendored nodesoup is only installed for static builds
+            self.cpp_info.components["nodesoup"].set_property("cmake_target_name", "Matplot++::nodesoup")
+            self.cpp_info.components["nodesoup"].libs = ["nodesoup"]
+            self.cpp_info.components["nodesoup"].libdirs = [os.path.join("lib", "Matplot++")]
+            self.cpp_info.components["nodesoup"].includedirs = []
+            self.cpp_info.components["nodesoup"].bindirs = []
+            self.cpp_info.components["matplot"].requires.append("nodesoup")
 
         self.output.info("matplotplusplus requires gnuplot (>= 5.2.6) installed on PATH at runtime for rendering.")
