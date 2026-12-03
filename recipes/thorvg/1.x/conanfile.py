@@ -16,7 +16,7 @@ class ThorvgConan(ConanFile):
     description = "A production-ready C++ vector graphics engine supporting SVG and Lottie formats, featuring advanced rendering backends such as WebGPU for high-performance graphics."
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "https://github.com/thorvg/thorvg"
+    homepage = "https://www.thorvg.org/"
     topics = ("svg", "lottie", "animation", "graphics", "rendering")
     package_type = "library"
     settings = "os", "arch", "compiler", "build_type"
