@@ -49,6 +49,7 @@ class ThorvgConan(ConanFile):
         tc.project_options["loaders"] = "all"
         tc.project_options["savers"] = "all"
         tc.project_options["bindings"] = "capi"
+        tc.project_options["strip"] = "false"
         tc.generate()
         tc = PkgConfigDeps(self)
         tc.generate()
