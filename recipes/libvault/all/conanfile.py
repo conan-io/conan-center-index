@@ -63,6 +63,10 @@ class LibvaultConan(ConanFile):
         # public header VaultClient.h includes curl/curl.h and use several functions
         self.requires("libcurl/[>=7.78.0 <9]", transitive_headers=True)
 
+    def build_requirements(self):
+        if Version(self.version) >= "0.64.0":
+            self.tool_requires("cmake/[>=3.21 <5]")
+
     def validate(self):
         if self.settings.compiler.cppstd:
             check_min_cppstd(self, self._min_cppstd)
@@ -86,10 +90,17 @@ class LibvaultConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.variables["ENABLE_TEST"] = False
-        tc.variables["ENABLE_INTEGRATION_TEST"] = False
-        tc.variables["ENABLE_COVERAGE"] = False
-        tc.variables["LINK_CURL"] = True
+        if Version(self.version) >= "0.64.0":
+            tc.cache_variables["LIBVAULT_BUILD_TESTS"] = False
+            tc.cache_variables["LIBVAULT_BUILD_INTEGRATION_TESTS"] = False
+            tc.cache_variables["LIBVAULT_BUILD_EXAMPLES"] = False
+            tc.cache_variables["LIBVAULT_ENABLE_COVERAGE"] = False
+            tc.cache_variables["LIBVAULT_INSTALL"] = True
+        else:
+            tc.variables["ENABLE_TEST"] = False
+            tc.variables["ENABLE_INTEGRATION_TEST"] = False
+            tc.variables["ENABLE_COVERAGE"] = False
+            tc.variables["LINK_CURL"] = True
         tc.variables["CMAKE_OSX_DEPLOYMENT_TARGET"] = self._mac_os_minimum_required_version
 
         if is_msvc(self):
@@ -106,7 +117,8 @@ class LibvaultConan(ConanFile):
                          "target_link_libraries(vault CURL::libcurl)")
 
     def build(self):
-        self._patch_sources()
+        if Version(self.version) < "0.60.0":
+            self._patch_sources()
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
@@ -129,3 +141,9 @@ class LibvaultConan(ConanFile):
         self.cpp_info.set_property("pkg_config_name", "vault")
         self.cpp_info.set_property("cmake_file_name", "libvault")
         self.cpp_info.set_property("cmake_target_name", "libvault::libvault")
+        if Version(self.version) >= "0.64.0":
+            # The name libvault's own CMake package uses
+            self.cpp_info.set_property("cmake_target_aliases", ["libvault::vault"])
+            if not self.options.shared:
+                # Tells the header not to dllimport on Windows
+                self.cpp_info.defines.append("LIBVAULT_STATIC")

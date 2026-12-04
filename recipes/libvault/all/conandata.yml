@@ -1,4 +1,7 @@
 sources:
+  "0.64.0":
+    url: "https://github.com/abedra/libvault/archive/refs/tags/0.64.0.zip"
+    sha256: "5d839bece811ad978b9a72c7d30d4b0add456ee40971d57abd17ec444cdee6ec"
   "0.59.0":
     url: "https://github.com/abedra/libvault/archive/refs/tags/0.59.0.zip"
     sha256: 668e71e1689f6142735387989042945e42fd6e0483f223ce3a08121887a335ce
