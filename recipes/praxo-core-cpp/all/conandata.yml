@@ -1,0 +1,4 @@
+sources:
+  "0.13.0":
+    url: "https://api.github.com/repos/axisvela/praxo-core/tarball/cpp/v0.13.0"
+    sha256: "f56edfe9a3cf94f2a1ef0e21b96a39640968c846345cbfaf76edc4a8a0af3052"
