@@ -5,7 +5,6 @@ from conan.tools.env import VirtualBuildEnv
 from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
 from conan.tools.scm import Version
-from conan.tools.gnu import PkgConfigDeps
 import os
 
 required_conan_version = ">=2.1"
@@ -142,9 +141,6 @@ class LibjpegTurboConan(ConanFile):
         tc.generate()
 
         deps = CMakeDeps(self)
-        deps.generate()
-        deps = PkgConfigDeps(self)
-        deps.set_property("libspng", "pkg_config_name", "spng")
         deps.generate()
 
     def _patch_sources(self):
