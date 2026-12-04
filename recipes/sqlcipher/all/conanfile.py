@@ -112,7 +112,6 @@ class SqlcipherConan(ConanFile):
                 "-DSQLITE_ENABLE_FTS4=1",
                 "-DSQLITE_ENABLE_API_ARMOR=1",
                 "-DSQLITE_OMIT_LOCALTIME=1",
-                "-DSQLITE_OMIT_LOCALTIME=1",
             ]
         tc.extra_ldflags.append("-lcrypto")
         if self.options.enable_column_metadata:
