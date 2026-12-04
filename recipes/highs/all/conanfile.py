@@ -82,6 +82,9 @@ class HiGHSConan(ConanFile):
         self.cpp_info.components["highs"].requires = ["zlib::zlib"]
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.components["highs"].system_libs.extend(["m", "pthread"])
+        if self.settings.os == "Linux":
+            # dlopen() for highs_extras; upstream links ${CMAKE_DL_LIBS}
+            self.cpp_info.components["highs"].system_libs.append("dl")
         self.cpp_info.components["extra"].libs = ["highs_extras"]
         self.cpp_info.components["extra"].type = "shared-library"
         self.cpp_info.components["extra"].set_property("cmake_target_name", "highs::highs_extras")
