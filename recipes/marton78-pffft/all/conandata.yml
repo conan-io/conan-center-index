@@ -1,0 +1,4 @@
+sources:
+  "1.3.2":
+    url: "https://github.com/marton78/pffft/archive/refs/tags/v1.3.2.tar.gz"
+    sha256: "e7e95e930fcaaeeef3c70d23f4d280fcbdd3767c7a2fdb6a7c8ef27157d13ae9"

@@ -39,9 +39,6 @@ class TrngConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-        cmakelists = os.path.join(self.source_folder, "CMakeLists.txt")
-        replace_in_file(self, cmakelists, "set(CMAKE_CXX_STANDARD 11)", "")
-        replace_in_file(self, cmakelists, "set(CMAKE_CXX_EXTENSIONS OFF)", "")
 
     def generate(self):
         tc = CMakeToolchain(self)

@@ -2,9 +2,8 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, replace_in_file, rm, rmdir
+from conan.tools.files import copy, get, rm, rmdir
 from conan.tools.microsoft import is_msvc_static_runtime, msvc_runtime_flag
-from conan.tools.scm import Version
 import os
 
 required_conan_version = ">=2.1"
@@ -35,9 +34,6 @@ class GTestConan(ConanFile):
         "hide_symbols": False,
         "disable_pthreads": False,
     }
-    # disallow cppstd compatibility, as it affects the ABI in this library
-    # see https://github.com/conan-io/conan-center-index/issues/23854
-    extension_properties = {"compatibility_cppstd": False}
     implements = ["auto_shared_fpic"]
 
     def layout(self):
@@ -50,17 +46,10 @@ class GTestConan(ConanFile):
         if self.options.shared and is_msvc_static_runtime(self):
             raise ConanInvalidConfiguration("gtest shared is not compatible with static vc runtime")
 
-        check_min_cppstd(self, 17 if Version(self.version) >= "1.17.0" else 14)
+        check_min_cppstd(self, 17)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-
-        if Version(self.version) < "1.18.0":
-            # Removed in 1.18.0
-            # https://github.com/google/googletest/commit/4cb0ab12a15aa95649cb59c4063c206e3f2ee9ba
-            internal_utils = os.path.join(
-                self.source_folder, "googletest", "cmake", "internal_utils.cmake")
-            replace_in_file(self, internal_utils, "-WX", "")
 
     def generate(self):
         tc = CMakeToolchain(self)
@@ -74,8 +63,7 @@ class GTestConan(ConanFile):
 
 
     def build_requirements(self):
-        if Version(self.version) >= "1.17.0":
-            self.tool_requires("cmake/[>=3.16]")
+        self.tool_requires("cmake/[>=3.16]")
 
     def build(self):
         cmake = CMake(self)
