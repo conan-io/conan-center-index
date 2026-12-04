@@ -234,6 +234,7 @@ class SDLConan(ConanFile):
             # Version comes from xkbcommon
             self.requires("wayland/[^1.22]")
             self.requires("egl/system")
+            self.requires("libdecor/0.2.5")
         if self.options.get_safe("x11"):
             self.requires("xorg/system")
 
@@ -374,7 +375,8 @@ class SDLConan(ConanFile):
             self.cpp_info.components["sdl3"].requires.append("opengl::opengl")
 
         if self.options.get_safe("wayland"):
-            self.cpp_info.components["sdl3"].requires.extend(["wayland::wayland", "xkbcommon::xkbcommon", "egl::egl"])
+            self.cpp_info.components["sdl3"].requires.extend(["wayland::wayland", "xkbcommon::xkbcommon",
+                                                              "egl::egl", "libdecor::libdecor"])
 
         if self.options.get_safe("x11"):
             self.cpp_info.components["sdl3"].requires.extend(["xorg::x11", "xorg::xext"])
