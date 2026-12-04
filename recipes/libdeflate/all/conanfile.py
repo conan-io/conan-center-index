@@ -70,9 +70,5 @@ class LibdeflateConan(ConanFile):
         self.cpp_info.components["_libdeflate"].libs = collect_libs(self)
         if self.settings.os == "Windows" and self.options.shared:
             self.cpp_info.components["_libdeflate"].defines.append("LIBDEFLATE_DLL")
-
-        # TODO: to remove in conan v2
-        self.cpp_info.components["_libdeflate"].names["cmake_find_package"] = f"libdeflate{target_suffix}"
-        self.cpp_info.components["_libdeflate"].names["cmake_find_package_multi"] = f"libdeflate{target_suffix}"
         self.cpp_info.components["_libdeflate"].set_property("cmake_target_name", f"libdeflate::libdeflate{target_suffix}")
         self.cpp_info.components["_libdeflate"].set_property("pkg_config_name", "libdeflate")
