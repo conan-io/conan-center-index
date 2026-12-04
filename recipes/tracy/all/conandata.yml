@@ -1,4 +1,4 @@
 sources:
-  "0.14.1":
-    url: "https://github.com/wolfpld/tracy/archive/refs/tags/v0.14.1.tar.gz"
-    sha256: "bf4af567e9c7524d07f3caa745fad02fb33bd5694f11910750382d1efbb251c1"
+  "0.15.0":
+    url: "https://github.com/wolfpld/tracy/archive/refs/tags/v0.15.0.tar.gz"
+    sha256: "3d57da54aa67d7875da1e8fecd0bd5957675cef73c27dd52bffb6ab8d290a5e6"
