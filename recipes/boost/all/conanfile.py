@@ -1788,6 +1788,12 @@ class BoostConan(ConanFile):
         if self.options.asio_no_deprecated:
             self.cpp_info.components["headers"].defines.append("BOOST_ASIO_NO_DEPRECATED")
 
+        if Version(self.version) >= "1.91.0":
+            # Conan Center binaries are built below C++20, but Asio 1.38.1 (Boost 1.91.0) and later selects a different
+            # mutex for C++20 and later, so code built for different standards can't be mixed in one process;
+            # remove when Asio's choice no longer depends on the standard (https://github.com/chriskohlhoff/asio/issues/1745)
+            self.cpp_info.components["headers"].defines.append("BOOST_ASIO_DISABLE_STD_ATOMIC_WAIT")
+
         if self.options.filesystem_no_deprecated:
             self.cpp_info.components["headers"].defines.append("BOOST_FILESYSTEM_NO_DEPRECATED")
 
