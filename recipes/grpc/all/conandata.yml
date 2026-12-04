@@ -1,4 +1,11 @@
 sources:
+  "1.86.0":
+    source:
+      url: "https://github.com/grpc/grpc/archive/refs/tags/v1.86.0.tar.gz"
+      sha256: "03d350c8823a82a01612032a564a98d98bf20755d66dbc23107a853c5517cf32"
+    grpc-proto:
+      url: "https://github.com/grpc/grpc-proto/archive/dd549fc4ed04b60b0fdd3866b82ef0a7c87c6e4f.tar.gz"
+      sha256: "6aaa807572edfe307eaddc15161ce684d02d054e3fca36b38993efc85575ddfa"
   "1.84.0":
     source:
       url: "https://github.com/grpc/grpc/archive/refs/tags/v1.84.0.tar.gz"
