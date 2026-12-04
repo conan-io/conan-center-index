@@ -1,4 +1,7 @@
 sources:
+  "9.5.1":
+    url: "https://github.com/simdutf/simdutf/archive/v9.5.1.tar.gz"
+    sha256: "c04207d091ad016f2b770f54b27987b9180e4dc303e758b990e7573d28eefa0d"
   "9.3.2":
     url: "https://github.com/simdutf/simdutf/archive/v9.3.2.tar.gz"
     sha256: "d92a0a4ce216dcebf18af20fed7ea7279fa535683f790fdaeed39827a234f567"
