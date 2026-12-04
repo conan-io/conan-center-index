@@ -8,7 +8,7 @@ from conan.tools.microsoft import is_msvc
 import os
 
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.2.0"
 
 
 class PackageConan(ConanFile):
@@ -79,7 +79,8 @@ class PackageConan(ConanFile):
     def package(self):
         copy(self, pattern="COPYING", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         autotools = Autotools(self)
-        autotools.install()
+        # Recursive install targets only install manpages.
+        autotools.install(args=["MAKE=:"])
         rmdir(self, os.path.join(self.package_folder, "share"))
 
     def package_info(self):
@@ -87,7 +88,3 @@ class PackageConan(ConanFile):
         self.cpp_info.libdirs = []
         self.cpp_info.resdirs = []
         self.cpp_info.includedirs = []
-
-        # TODO: Legacy, to be removed on Conan 2.0
-        bin_folder = os.path.join(self.package_folder, "bin")
-        self.env_info.PATH.append(bin_folder)
