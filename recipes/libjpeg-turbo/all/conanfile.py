@@ -1,6 +1,6 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
-from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout, CMakeDeps
 from conan.tools.env import VirtualBuildEnv
 from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
@@ -90,7 +90,7 @@ class LibjpegTurboConan(ConanFile):
 
     def build_requirements(self):
         if self.options.get_safe("SIMD") and self.settings.arch in ["x86", "x86_64"]:
-            self.tool_requires("nasm/2.15.05")
+            self.tool_requires("nasm/[*]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -104,6 +104,11 @@ class LibjpegTurboConan(ConanFile):
     def _is_arithmetic_decoding_enabled(self):
         return self.options.get_safe("arithmetic_decoder", False) or \
                self.options.libjpeg7_compatibility or self.options.libjpeg8_compatibility
+
+    def requirements(self):
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            self.requires("zlib/[>=1.2.11 <2]")
+            self.requires("libspng/[>=0.7.4 <1]")
 
     def generate(self):
         env = VirtualBuildEnv(self)
@@ -120,6 +125,9 @@ class LibjpegTurboConan(ConanFile):
         tc.variables["WITH_JPEG7"] = self.options.libjpeg7_compatibility
         tc.variables["WITH_JPEG8"] = self.options.libjpeg8_compatibility
         tc.variables["WITH_TURBOJPEG"] = self.options.get_safe("turbojpeg", False)
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
+            tc.cache_variables["WITH_SYSTEM_SPNG"] = True
         if Version(self.version) < "3.2.0":
             tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
         tc.cache_variables["WITH_TOOLS"] = False
@@ -131,6 +139,9 @@ class LibjpegTurboConan(ConanFile):
         if Version(self.version) < "3.0.2":
             tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
         tc.generate()
+
+        deps = CMakeDeps(self)
+        deps.generate()
 
     def _patch_sources(self):
         if Version(self.version) < "3.2.0":
@@ -177,3 +188,5 @@ class LibjpegTurboConan(ConanFile):
             self.cpp_info.components["turbojpeg"].set_property("cmake_target_name", f"libjpeg-turbo::turbojpeg{cmake_target_suffix}")
             self.cpp_info.components["turbojpeg"].set_property("pkg_config_name", "libturbojpeg")
             self.cpp_info.components["turbojpeg"].libs = [f"turbojpeg{lib_suffix}"]
+            if Version(self.version) >= "3.2.0":
+                self.cpp_info.components["turbojpeg"].requires = ["zlib::zlib", "libspng::libspng"]
