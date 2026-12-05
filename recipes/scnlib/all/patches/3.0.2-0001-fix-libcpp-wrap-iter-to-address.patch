@@ -1,0 +1,19 @@
+Fix address extraction for std::__wrap_iter with libc++ 23+
+
+libc++ 23 removed the non-standard std::__wrap_iter::base() member function.
+Use it.operator->() instead.
+
+Upstream issue: https://github.com/eliaskosunen/scnlib/issues/159
+Upstream PR: https://github.com/eliaskosunen/scnlib/pull/162
+
+--- a/include/scn/scan.h
++++ b/include/scn/scan.h
+@@ -250,7 +250,7 @@ struct wrapped_pointer_iterator<std::__wrap_iter<Elem*>> {
+     SCN_FORCE_INLINE static constexpr auto to_address(
+         const std::__wrap_iter<Elem*>& it) noexcept
+     {
+-        return it.base();
++        return it.operator->();
+     }
+ };
+ #endif
