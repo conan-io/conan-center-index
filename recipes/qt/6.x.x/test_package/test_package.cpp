@@ -35,14 +35,24 @@ int main(int argc, char *argv[]){
 
     QSqlDatabase sqlTester;
 
+#if QT_CONFIG(thread)
+    // blocks forever without threads (single-threaded WebAssembly)
     QVector<int> v;
     v << 1 << 2 << 3 << 4;
     QtConcurrent::blockingFilter(v, [](int i)
     {
         return i % 2;
     });
+#endif
 
     QDomText xmlTester;
 
+#ifdef Q_OS_WASM
+    // exec() hands the event loop to the browser and does not return on WebAssembly:
+    // process the pending events (the Greeter timer) and return instead
+    QCoreApplication::processEvents();
+    return 0;
+#else
     return app.exec();
+#endif
 }

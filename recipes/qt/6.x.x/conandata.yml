@@ -58,6 +58,8 @@ patches:
   "6.12.0":
     - "patch_file": "patches/6.12.0-entrypoint-sync-headers.patch"
       "base_path": "qtbase"
+    - "patch_file": "patches/6.12.0-wasm-emscripten-cfgdir.patch"
+      "base_path": "qtbase"
   "6.8.5":
     - "patch_file": "patches/c72097e_6.8.x.diff"
       "base_path": "qtwebengine"
