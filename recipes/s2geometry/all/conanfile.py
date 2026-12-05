@@ -44,14 +44,22 @@ class S2GeometryConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        abseil_lower_bound = "20230802.1" if Version(self.version) < "0.12.0" else "20240116.1"
-        # tested up to 20250127.0, increase if known to be compatible with newer versions
-        self.requires(f"abseil/[>={abseil_lower_bound} <=20250127.0]", transitive_headers=True, transitive_libs=True)
-        self.requires("openssl/[>=1.1 <4]", transitive_headers=True)
+        if Version(self.version) < "0.12.0":
+            abseil_lower_bound = "20230802.1"
+        elif Version(self.version) < "0.14.0":
+            abseil_lower_bound = "20240116.1"
+        else:
+            abseil_lower_bound = "20250814.1"
+        # tested up to 20250814.2, increase if known to be compatible with newer versions
+        abseil_upper_bound = "20250127.0" if Version(self.version) < "0.14.0" else "20250814.2"
+        self.requires(f"abseil/[>={abseil_lower_bound} <={abseil_upper_bound}]", transitive_headers=True, transitive_libs=True)
+        if Version(self.version) < "0.14.0":
+            self.requires("openssl/[>=1.1 <4]", transitive_headers=True)
 
     def build_requirements(self):
         if Version(self.version) >= "0.12.0":
-            self.tool_requires("cmake/[>=3.18 <4]")
+            cmake_lower_bound = "3.18" if Version(self.version) < "0.14.0" else "3.22"
+            self.tool_requires(f"cmake/[>={cmake_lower_bound} <4]")
 
     def validate(self):
         check_min_cppstd(self, 14 if Version(self.version) < "0.12.0" else 17)
