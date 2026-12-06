@@ -1,0 +1,4 @@
+sources:
+  "1.0.0":
+    url: "https://github.com/Paymos-labs/cpp-sdk/archive/refs/tags/v1.0.0.tar.gz"
+    sha256: "cbeb655a23b5579c3df2a62ae36d07d74ae60c93bc49cfd9e78f868c91b27320"
