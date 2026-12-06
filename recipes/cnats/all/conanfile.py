@@ -4,7 +4,7 @@ from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 import os
 
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.28.0"
 
 
 class PackageConan(ConanFile):
