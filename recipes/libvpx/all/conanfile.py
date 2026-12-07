@@ -73,7 +73,10 @@ class LibVPXConan(ConanFile):
 
     def build_requirements(self):
         if self.settings.arch in ["x86", "x86_64"]:
-            self.tool_requires("yasm/1.3.0")
+            if is_msvc(self):
+                self.tool_requires("yasm/1.3.0")
+            else:
+                self.tool_requires("nasm/2.16.01")
         if self._settings_build.os == "Windows":
             self.win_bash = True
             if not self.conf.get("tools.microsoft.bash:path", check_type=str):
@@ -148,7 +151,7 @@ class LibVPXConan(ConanFile):
             "--disable-tools",
             "--disable-docs",
             "--enable-vp9-highbitdepth",
-            "--as=yasm",
+            "--as=yasm" if is_msvc(self) else "--as=nasm",
         ])
         # Note for MSVC: release libs are always built, we just avoid keeping the release lib
         # Note2: Can't use --enable-debug_libs (to help install on Windows),
