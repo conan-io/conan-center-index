@@ -596,6 +596,9 @@ class FFMpegConan(ConanFile):
         # Version specific options
         if Version(self.version) < "8.0":
             args.append(opt_enable_disable("postproc", self.options.get_safe("postproc")))
+        if Version(self.version) >= "9.1":
+            # libcurl became an autodetected dependency in 9.1, avoid picking it up from the system
+            args.append("--disable-libcurl")
 
         # Individual Component Options
         opt_append_disable_if_set(args, "everything", self.options.disable_everything)
@@ -900,6 +903,9 @@ class FFMpegConan(ConanFile):
         elif is_apple_os(self):
             if self.options.avdevice:
                 avdevice.frameworks = ["CoreFoundation", "Foundation", "CoreGraphics"]
+                if Version(self.version) >= "9.1":
+                    # avfoundation indev uses IOKit to look up USB device locations since 9.1
+                    avdevice.frameworks.append("IOKit")
             if self.options.avfilter:
                 avfilter.frameworks = ["CoreGraphics"]
             if self.options.avcodec:
