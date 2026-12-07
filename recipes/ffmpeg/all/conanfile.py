@@ -903,6 +903,9 @@ class FFMpegConan(ConanFile):
         elif is_apple_os(self):
             if self.options.avdevice:
                 avdevice.frameworks = ["CoreFoundation", "Foundation", "CoreGraphics"]
+                if Version(self.version) >= "9.1":
+                    # avfoundation indev uses IOKit to look up USB device locations since 9.1
+                    avdevice.frameworks.append("IOKit")
             if self.options.avfilter:
                 avfilter.frameworks = ["CoreGraphics"]
             if self.options.avcodec:
