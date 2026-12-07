@@ -94,7 +94,7 @@ class Mpg123Conan(ConanFile):
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", default=False, check_type=str):
             self.tool_requires("pkgconf/2.0.3")
-        if self.settings.arch in ["x86", "x86_64"]:
+        if is_msvc(self) and self.settings.arch in ["x86", "x86_64"]:
             self.tool_requires("yasm/1.3.0")
         if self.settings_build.os == "Windows" and not is_msvc(self):
             self.win_bash = True
@@ -146,6 +146,7 @@ class Mpg123Conan(ConanFile):
                 f"--enable-modules=no",
                 f"--enable-shared={yes_no(self.options.shared)}",
                 f"--enable-static={yes_no(not self.options.shared)}",
+                "--enable-yasm=no",
             ])
             if is_apple_os(self):
                 # Needed for fix_apple_shared_install_name invocation in package method
