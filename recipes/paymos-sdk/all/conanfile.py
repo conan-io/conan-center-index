@@ -9,7 +9,7 @@ required_conan_version = ">=2.0"
 
 class PaymosSdkConan(ConanFile):
     name = "paymos-sdk"
-    description = "Header-only C++17 SDK for the Paymos non-custodial stablecoin payment API"
+    description = "Header-only C++17 SDK for the Paymos crypto payment gateway API"
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://paymos.io"
