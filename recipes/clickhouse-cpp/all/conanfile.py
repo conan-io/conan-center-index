@@ -61,9 +61,6 @@ class ClickHouseCppConan(ConanFile):
             elif is_apple_os(self):
                 raise ConanInvalidConfiguration(f"{self.ref} does not support shared library on Apple OS.")
 
-    def build_requirements(self):
-        self.tool_requires("cmake/[>=3.12.0]")
-
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
         # Let's avoid upstream setting the CMAKE_CXX_STANDARD 17
