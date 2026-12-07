@@ -36,7 +36,10 @@ class S2nConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("openssl/[>=1.1 <4]")
+        if Version(self.version) >= "1.7.12":
+            self.requires("openssl/[>=1.1 <5]")
+        else:
+            self.requires("openssl/[>=1.1 <4]")
 
     def validate(self):
         if self.settings.os == "Windows":
