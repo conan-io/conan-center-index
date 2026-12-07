@@ -22,13 +22,11 @@ class ClickHouseCppConan(ConanFile):
         "shared": [True, False],
         "fPIC": [True, False],
         "with_openssl": [True, False],
-        "ch_map_bool_to_uint8": [True, False],
     }
     default_options = {
         "shared": False,
         "fPIC": True,
         "with_openssl": False,
-        "ch_map_bool_to_uint8": True,
     }
     implements = ["auto_shared_fpic"]
 
@@ -43,7 +41,7 @@ class ClickHouseCppConan(ConanFile):
 
     def requirements(self):
         self.requires("lz4/[>=1.9.4 <2]")
-        self.requires("abseil/20260107.1", transitive_headers=True)
+        self.requires("abseil/[>=20230125.3 <=20260107.1]", transitive_headers=True)
         self.requires("zstd/[~1.5]")
         self.requires("cityhash/1.0.1")
         if self.options.with_openssl:
@@ -74,7 +72,6 @@ class ClickHouseCppConan(ConanFile):
         tc = CMakeToolchain(self)
         tc.cache_variables["BUILD_SHARED_LIBS"] = self.options.shared
         tc.cache_variables["WITH_OPENSSL"] = self.options.with_openssl
-        tc.cache_variables["CH_MAP_BOOL_TO_UINT8"] = self.options.ch_map_bool_to_uint8
         tc.cache_variables["WITH_SYSTEM_ABSEIL"] = True
         tc.cache_variables["WITH_SYSTEM_LZ4"] = True
         tc.cache_variables["WITH_SYSTEM_CITYHASH"] = True
