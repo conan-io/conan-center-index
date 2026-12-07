@@ -28,7 +28,7 @@ class ClickHouseCppConan(ConanFile):
         "shared": False,
         "fPIC": True,
         "with_openssl": False,
-        "ch_map_bool_to_uint8": False,
+        "ch_map_bool_to_uint8": True,
     }
     implements = ["auto_shared_fpic"]
 
