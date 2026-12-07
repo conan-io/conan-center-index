@@ -43,7 +43,7 @@ diff --git a/src/entrypoint/CMakeLists.txt b/src/entrypoint/CMakeLists.txt
 index 79da1500cf5..77c3a00ea1a 100644
 --- a/src/entrypoint/CMakeLists.txt
 +++ b/src/entrypoint/CMakeLists.txt
-@@ -82,6 +82,7 @@ if(using_entrypoint_library)
+@@ -84,6 +84,7 @@ if(using_entrypoint_library)
      qt_handle_multi_config_output_dirs(EntryPointImplementation)
      qt_internal_add_target_aliases(EntryPointImplementation)
      qt_set_common_target_properties(EntryPointImplementation)
@@ -51,7 +51,7 @@ index 79da1500cf5..77c3a00ea1a 100644
  endif()
  
  # ---- Now we're ready to set up the platform specifics ----
-@@ -109,8 +110,6 @@ if(WIN32)
+@@ -111,8 +112,6 @@ if(WIN32)
          target_compile_definitions(EntryPointPrivate INTERFACE QT_NEEDS_QMAIN)
          qt_internal_extend_target(EntryPointImplementation DEFINES QT_NEEDS_QMAIN)
      endif()
