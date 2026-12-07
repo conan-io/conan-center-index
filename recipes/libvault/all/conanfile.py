@@ -62,7 +62,7 @@ class LibvaultConan(ConanFile):
         self.requires("libcurl/[>=7.78.0 <9]", transitive_headers=True)
 
     def build_requirements(self):
-        self.tool_requires("cmake/[>=3.21 <5]")
+        self.tool_requires("cmake/[>=3.21]")
 
     def validate(self):
         if self.settings.compiler.cppstd:
