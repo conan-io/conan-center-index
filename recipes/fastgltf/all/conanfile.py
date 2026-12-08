@@ -2,6 +2,7 @@ from conan import ConanFile
 from conan.tools.cmake import CMakeToolchain, CMakeDeps, CMake, cmake_layout
 from conan.tools.files import get, copy, rmdir
 from conan.tools.build import check_min_cppstd
+from conan.tools.microsoft import is_msvc
 
 import os
 
@@ -74,6 +75,11 @@ class fastgltf(ConanFile):
 
     def package_info(self):
         self.cpp_info.libs = ["fastgltf"]
+
+        # Upstream links onecore PRIVATE for simdjson's padded_memory_map (VirtualAlloc2/MapViewOfFile3).
+        # For a static lib that dependency propagates to consumers.
+        if is_msvc(self) and not self.options.shared and self.settings.os == "Windows":
+            self.cpp_info.system_libs.append("onecore")
 
         if self.options.use_64bit_float:
             self.cpp_info.defines.append("FASTGLTF_USE_64BIT_FLOAT=1")
