@@ -46,11 +46,3 @@
  # -*- perl -*-
  # @configure_input@
  
---- bin/autoconf.in
-+++ bin/autoconf.in
-@@ -1,4 +1,4 @@
--#! @PERL@
-+#! /usr/bin/env perl
- # -*- Perl -*-
- # @configure_input@
- 
