@@ -1,4 +1,7 @@
 sources:
+  "2.3.0":
+    url: "https://github.com/HDFGroup/hdf5/archive/refs/tags/2.3.0.tar.gz"
+    sha256: "573b08cf98e95254bf6782e5278f9a8fed32fb7d9d0d5cb94c984e2afd9ed8d9"
   "2.2.0":
     url: "https://github.com/HDFGroup/hdf5/archive/refs/tags/2.2.0.tar.gz"
     sha256: "5b8d75125ae7b4fef55d3b39e8d3dbfd238cdf63b6518afd67fa69ac80f06542"
