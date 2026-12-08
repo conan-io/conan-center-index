@@ -201,6 +201,19 @@ class ICUConan(ConanFile):
                             "pathBuf.appendPathPart(arg, localError);",
                             "pathBuf.append(\"/\", localError); pathBuf.append(arg, localError);")
 
+        if (Version(self.version) >= "78.2"
+                and self.settings.os == "AIX"
+                and self.settings.compiler == "gcc"
+                and self.settings.build_type == "Debug"
+                and self.options.shared):
+            # GCC can emit unused runtime references at -O0, and the stub links without runtime libraries.
+            replace_in_file(
+                self,
+                os.path.join(self.source_folder, "source", "stubdata", "Makefile.in"),
+                "all: all-local\n",
+                "all: all-local\n\nstubdata.o: private CXXFLAGS += -Og\n",
+            )
+
         # relocatable shared libs on macOS
         mh_darwin = os.path.join(self.source_folder, "source", "config", "mh-darwin")
         replace_in_file(self, mh_darwin, "-install_name $(libdir)/$(notdir", "-install_name @rpath/$(notdir")
