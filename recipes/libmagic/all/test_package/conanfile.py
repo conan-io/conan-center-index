@@ -22,6 +22,8 @@ class TestPackageConan(ConanFile):
 
     def test(self):
         if can_run(self):
-            self.run("file --version", env="conanrun")
-            bin_path = os.path.join(self.cpp.build.bindir, "test_package")
-            self.run(bin_path, env="conanrun")
+            suffix = ".exe" if self.settings.os == "Windows" else ""
+            program = os.path.join(self.dependencies["libmagic"].cpp_info.bindirs[0], "file" + suffix)
+            self.run(f'"{program}" --version', env="conanrun")
+            bin_path = os.path.join(self.cpp.build.bindir, "test_package" + suffix)
+            self.run(f'"{bin_path}"', env="conanrun")

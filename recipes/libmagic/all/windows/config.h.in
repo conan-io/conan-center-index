@@ -1,0 +1,41 @@
+/* Native MSVC/UCRT configuration. Optional external decompressors require fork. */
+#pragma once
+
+#include <BaseTsd.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+
+typedef SSIZE_T ssize_t;
+typedef unsigned short mode_t;
+
+#define VERSION "@FILE_VERSION@"
+#define PACKAGE_VERSION VERSION
+#define BUILTIN_ELF 1
+#define ELFCORE 1
+#define HAVE_FCNTL_H 1
+#define HAVE_INTPTR_T 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIMITS_H 1
+#define HAVE_MBRTOWC 1
+#define HAVE_MBSTATE_T 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_STRTOF 1
+#define HAVE_STRUCT_STAT_ST_RDEV 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define HAVE_SYS_UTIME_H 1
+#define HAVE_TM_ISDST 1
+#define HAVE_UINTPTR_T 1
+#define HAVE_UNISTD_H 1
+#define HAVE_UTIME 1
+#define HAVE_WCHAR_H 1
+#define HAVE_WCTYPE_H 1
+#define STDC_HEADERS 1
+#define S_IFBLK 0060000
+#define S_IFIFO _S_IFIFO
+#define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
+#define S_ISDIR(m) (((m) & _S_IFMT) == _S_IFDIR)
+#define S_ISFIFO(m) (((m) & _S_IFMT) == _S_IFIFO)
