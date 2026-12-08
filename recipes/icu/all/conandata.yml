@@ -34,10 +34,18 @@ patches:
     - patch_file: "patches/0001-76.1-fix-mingw.patch"
       patch_description: "support mingw"
       patch_type: "portability"
+    - patch_file: "patches/0003-fix-aix-debug-stubdata.patch"
+      patch_description: "Keep C++ API headers out of the AIX Debug stub-data object"
+      patch_type: "portability"
+      patch_source: "https://github.com/unicode-org/icu/pull/4424"
   "78.2":
     - patch_file: "patches/0001-76.1-fix-mingw.patch"
       patch_description: "support mingw"
       patch_type: "portability"
+    - patch_file: "patches/0003-fix-aix-debug-stubdata.patch"
+      patch_description: "Keep C++ API headers out of the AIX Debug stub-data object"
+      patch_type: "portability"
+      patch_source: "https://github.com/unicode-org/icu/pull/4424"
   "78.1":
     - patch_file: "patches/0001-76.1-fix-mingw.patch"
       patch_description: "support mingw"
