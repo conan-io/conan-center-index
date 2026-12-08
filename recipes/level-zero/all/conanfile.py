@@ -16,9 +16,6 @@ class LevelZeroConan(ConanFile):
     package_type = "shared-library"
     settings = "os", "arch", "compiler", "build_type"
 
-    def requirements(self):
-        self.requires("spdlog/[>=1.14.1 <1.18]")
-
     def source(self):
         version_data = self.conan_data["sources"][self.version]
         get(self, **version_data, strip_root=True)
