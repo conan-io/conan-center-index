@@ -1,0 +1,21 @@
+Subject: [PATCH] Expose the signed size used by magic_getmaxparam on MSVC
+
+The 5.48 public API uses ssize_t. Use the UCRT pointer-sized signed type
+and honor an existing definition when the installed header is included.
+
+diff --git a/src/magic.h.in b/src/magic.h.in
+--- a/src/magic.h.in
++++ b/src/magic.h.in
+@@ -28,6 +28,12 @@
+ #define _MAGIC_H
+ 
+ #include <sys/types.h>
++
++#if defined(_MSC_VER) && !defined(_SSIZE_T_DEFINED)
++#include <BaseTsd.h>
++typedef SSIZE_T ssize_t;
++#define _SSIZE_T_DEFINED
++#endif
+ 
+ #define	MAGIC_NONE		0x0000000 /* No flags */
+ #define	MAGIC_DEBUG		0x0000001 /* Turn on debugging */

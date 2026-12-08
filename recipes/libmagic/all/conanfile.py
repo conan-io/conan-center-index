@@ -4,7 +4,7 @@ from conan.tools.apple import fix_apple_shared_install_name
 from conan.tools.build import cross_building
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain
 from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
-from conan.tools.files import copy, get, rm, rmdir, rename, replace_in_file
+from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir, rename
 from conan.tools.gnu import Autotools, AutotoolsToolchain
 from conan.tools.layout import basic_layout
 from conan.tools.microsoft import is_msvc
@@ -31,7 +31,8 @@ class LibmagicConan(ConanFile):
         "fPIC": True,
     }
 
-    exports_sources = "windows/*"
+    def export_sources(self):
+        export_conandata_patches(self)
 
     def config_options(self):
         if self.settings.os == "Windows":
@@ -70,10 +71,7 @@ class LibmagicConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-        # UCRT timespec uses time_t. The legacy Winsock timeval has 32-bit seconds.
-        replace_in_file(self, os.path.join(self.source_folder, "src", "cdf.h"),
-                        "#ifdef WIN32\n#include <winsock2.h>",
-                        "#if defined(WIN32) && !defined(_MSC_VER)\n#include <winsock2.h>")
+        apply_conandata_patches(self)
 
     def generate(self):
         env = VirtualBuildEnv(self)
@@ -84,7 +82,11 @@ class LibmagicConan(ConanFile):
         if self.settings.os == "Windows":
             CMakeDeps(self).generate()
             tc = CMakeToolchain(self)
-            tc.variables["FILE_VERSION"] = str(self.version)
+            tc.variables["FILE_MAGIC_INSTALL_DIR"] = "res"
+            if cross_building(self):
+                bindir = self.dependencies.build[self.name].cpp_info.bindirs[0]
+                program = "file.exe" if self.settings_build.os == "Windows" else "file"
+                tc.variables["FILE_COMPILE"] = os.path.join(bindir, program).replace("\\", "/")
             tc.generate()
             return
         tc = AutotoolsToolchain(self)
@@ -99,7 +101,7 @@ class LibmagicConan(ConanFile):
     def build(self):
         if self.settings.os == "Windows":
             cmake = CMake(self)
-            cmake.configure(build_script_folder=os.path.join(self.source_folder, os.pardir, "windows"))
+            cmake.configure(build_script_folder=os.path.join(self.source_folder, "msvc"))
             cmake.build()
             return
         autotools = Autotools(self)
@@ -111,21 +113,6 @@ class LibmagicConan(ConanFile):
         copy(self, "COPYING", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
         if self.settings.os == "Windows":
             CMake(self).install()
-            # Use the build-context file when the target executable cannot run here.
-            if cross_building(self):
-                bindir = self.dependencies.build[self.name].cpp_info.bindirs[0]
-                suffix = ".exe" if self.settings_build.os == "Windows" else ""
-                compiler = os.path.join(bindir, "file" + suffix)
-            else:
-                compiler = os.path.join(self.package_folder, "bin", "file.exe")
-            magic_dir = os.path.join(self.source_folder, "magic")
-            work = os.path.join(self.build_folder, "compile-db")
-            rules = os.path.join(work, "magic")
-            copy(self, "*", src=os.path.join(magic_dir, "Magdir"), dst=rules)
-            for fragment in ("Header", "Localstuff"):
-                copy(self, fragment, src=magic_dir, dst=rules, keep_path=False)
-            self.run(f'"{compiler}" -C -m magic', cwd=work, env="conanbuild")
-            copy(self, "magic.mgc", src=work, dst=os.path.join(self.package_folder, "res"), keep_path=False)
             return
         autotools = Autotools(self)
         autotools.install()
