@@ -1,6 +1,6 @@
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, rmdir
+from conan.tools.files import copy, get, rmdir, replace_in_file
 from conan.tools.apple import is_apple_os
 from conan.errors import ConanInvalidConfiguration
 import os
@@ -27,6 +27,7 @@ class PackageLVGLConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        replace_in_file(self, os.path.join(self.source_folder, "lv_conf_template.h"), '#if 0 /* Set this to "1" to enable content */', "#if 1")
 
     def validate(self):
         if is_apple_os(self) and self.options.shared:
@@ -39,15 +40,8 @@ class PackageLVGLConan(ConanFile):
         tc.cache_variables["LV_FETCH_DEPENDENCIES"] = False
         tc.cache_variables["CONFIG_LV_BUILD_DEMOS"] = False
         tc.cache_variables["CONFIG_LV_BUILD_EXAMPLES"] = False
-        tc.cache_variables["LV_CONF_SKIP"] = True
-        # INFO: No lv_conf.h is used, so LVGL features are enabled only by the C macros below (the CMake variables above do not reach the compiler)
-        tc.preprocessor_definitions["LV_CONF_SKIP"] = "1"
-        tc.preprocessor_definitions["LV_CONF_INCLUDE_SIMPLE"] = "1"
-        # INFO: Enable the bundled ThorVG. lv_conf_internal.h does not turn on dependencies, it fails if they are missing: VECTOR_GRAPHIC needs MATRIX, which needs FLOAT
-        tc.preprocessor_definitions["LV_USE_FLOAT"] = "1"
-        tc.preprocessor_definitions["LV_USE_MATRIX"] = "1"
-        tc.preprocessor_definitions["LV_USE_VECTOR_GRAPHIC"] = "1"
-        tc.preprocessor_definitions["LV_USE_THORVG"] = "1"
+        tc.cache_variables["CONFIG_LV_USE_THORVG"] = False
+        tc.cache_variables["LV_BUILD_CONF_PATH"] = os.path.join(self.source_folder, "lv_conf_template.h").replace("\\", "/")
         tc.generate()
 
     def build(self):
@@ -57,7 +51,6 @@ class PackageLVGLConan(ConanFile):
 
     def package(self):
         copy(self, "LICENCE.txt", self.source_folder, os.path.join(self.package_folder, "licenses"))
-        copy(self, "LICENSE.txt", os.path.join(self.source_folder, "src", "libs", "thorvg"), os.path.join(self.package_folder, "licenses"))
         copy(self, "COPYRIGHTS.md", self.source_folder, os.path.join(self.package_folder, "licenses"))
         cmake = CMake(self)
         cmake.install()
@@ -65,12 +58,7 @@ class PackageLVGLConan(ConanFile):
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
 
     def package_info(self):
-        self.cpp_info.components["thorvg"].libs = ["lvgl_thorvg"]
-        self.cpp_info.components["thorvg"].set_property("cmake_target_name", "lvgl::lvgl_thorvg")
-
-        self.cpp_info.components["lvgl"].libs = ["lvgl"]
-        self.cpp_info.components["lvgl"].defines = ["LV_CONF_SKIP", "LV_CONF_INCLUDE_SIMPLE", "LV_USE_FLOAT=1", "LV_USE_MATRIX=1", "LV_USE_VECTOR_GRAPHIC=1", "LV_USE_THORVG=1"]
-        self.cpp_info.components["lvgl"].set_property("cmake_target_name", "lvgl::lvgl")
-        self.cpp_info.components["lvgl"].requires = ["thorvg"]
+        self.cpp_info.libs = ["lvgl"]
+        self.cpp_info.defines = ["LV_CONF_INCLUDE_SIMPLE"]
         if self.settings.os in ["Linux", "FreeBSD"]:
-            self.cpp_info.components["lvgl"].system_libs = ["m"]
+            self.cpp_info.system_libs = ["m"]
