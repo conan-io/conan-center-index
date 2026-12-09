@@ -1,28 +1,4 @@
 sources:
-  "15.0.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "a663fab1e3066e7cc01b4ea9240f5b3a7e5859e35efa89c989c395f704bf2b92"
-  "14.1.1":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "9bedda904f4bb3274cc5f547e57f8d24ec1ceec81006276c5be157a8adefa94b"
-  "14.1.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "e97561bfa90da7e397d8cd50b95ff3d1d07b3397b92f6e77ad6627242408b002"
-  "14.0.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "ca746390f5755be5b4f9b3ef06a97e6ef7328a7f1f413063ae14306bd6c11a0d"
-  "12.0.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "8f02f9ee102530a810dd2a065f91d6594ad3a9c1f3fceffca32058c0662af24b"
-  "10.0.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "a67a5f6307dc78908b74246d4c03722589cd006b1b89164f9b277ba8ed504f93"
-  "8.0.0":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "017c08afbc0723ed33333be6204915a4f7b84ef8ad9ab1174e723342b52cb180"
-  "7.0.1":
-    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
-    sha256: "eb238fcc21ea19d79ff0928e2c4e778ea3123ac0bbf48ae13e51c3055bd1f4c7"
   "6.5.1":
     url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
     sha256: "a0f1e4d53013a068d271e114cb96014ae302e14d4701d872a405bb7f81acf1ab"
