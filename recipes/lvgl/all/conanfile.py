@@ -27,6 +27,7 @@ class PackageLVGLConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        # INFO: Enable the default configuration - It's disabled by default
         replace_in_file(self, os.path.join(self.source_folder, "lv_conf_template.h"), '#if 0 /* Set this to "1" to enable content */', "#if 1")
 
     def validate(self):
