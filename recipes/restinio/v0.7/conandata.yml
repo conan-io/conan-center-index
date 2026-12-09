@@ -1,4 +1,7 @@
 sources:
+  "0.7.10":
+    url: "https://github.com/Stiffstream/restinio/archive/refs/tags/v0.7.10.tar.gz"
+    sha256: "f680281dfdf211172746869e6b975ba7a417c0ab659611dfc28483af30d64d6c"
   "0.7.9":
     url: "https://github.com/Stiffstream/restinio/archive/refs/tags/v0.7.9.tar.gz"
     sha256: "c56e5d1752b11847274c7d1a600d46ca80fd0da0b562f393af0524c4e5b82474"
