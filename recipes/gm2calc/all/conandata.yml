@@ -1,4 +1,4 @@
 sources:
-  "2.3.1":
-    url: "https://github.com/GM2Calc/GM2Calc/archive/v2.3.1.tar.gz"
-    sha256: "24a4b0801adb20e253115d715e6f2edd33d44538700a533be606c456486ecabb"
+  "2.4.0":
+    url: "https://github.com/GM2Calc/GM2Calc/archive/v2.4.0.tar.gz"
+    sha256: "3efcf666d9febf3997deea24b741f9912b9e916ab1b6c3fffe4c516de807ebab"
