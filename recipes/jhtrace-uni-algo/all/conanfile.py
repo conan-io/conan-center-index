@@ -28,7 +28,9 @@ class UniAlgoConan(ConanFile):
         "shared": False,
         "fPIC": True,
         "header_only": False
-    }    def config_options(self):
+    }
+
+    def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
@@ -60,7 +62,9 @@ class UniAlgoConan(ConanFile):
     def build(self):
         cmake = CMake(self)
         cmake.configure()
-        cmake.build()    def package(self):
+        cmake.build()
+
+    def package(self):
         copy(self, pattern="LICENSE.md", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
         copy(self, pattern="LICENSE.txt", dst=os.path.join(self.package_folder, "licenses"),
              src=os.path.join(self.source_folder, "include", "uni_algo", "impl", "data"))
@@ -68,6 +72,7 @@ class UniAlgoConan(ConanFile):
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
         rmdir(self, os.path.join(self.package_folder, "share"))
+
     def package_info(self):
         if self.options.header_only:
             self.cpp_info.bindirs = []
@@ -90,6 +95,3 @@ class UniAlgoConan(ConanFile):
         # The fork keeps the upstream CMake package and target names
         self.cpp_info.set_property("cmake_file_name", "uni-algo")
         self.cpp_info.set_property("cmake_target_name", "uni-algo::uni-algo")
-
-
-
