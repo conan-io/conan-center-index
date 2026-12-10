@@ -1,22 +1,9 @@
-#include "uni_algo/all.h"
-
-#include <cassert>
+#include "uni_algo/case.h"
+#include <iostream>
 #include <string>
 
 int main() {
-    // Lenient conversion (cannot fail): "\xD800" is an unpaired high surrogate in UTF-16
-    {
-        std::string str8 = una::utf16to8(u"Te\xD800st");
-        // "\xEF\xBF\xBD" is the replacement character U+FFFD in UTF-8
-        assert(str8 == "Te\xEF\xBF\xBDst");
-    }
-
-    // Strict conversion
-    {
-        una::error error;
-        std::string str8 = una::strict::utf16to8(u"Te\xD800st", error);
-        assert(str8.empty() && error && error.pos() == 2);
-    }
-
-    return 0;
+    const std::string upper = una::cases::to_uppercase_utf8("Stra\xC3\x9F" "e");
+    std::cout << upper << std::endl;
+    return upper == "STRASSE" ? 0 : 1;
 }
