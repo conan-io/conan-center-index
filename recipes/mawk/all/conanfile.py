@@ -79,8 +79,8 @@ class PackageConan(ConanFile):
     def package(self):
         copy(self, pattern="COPYING", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         autotools = Autotools(self)
-        # Recursive install targets only install manpages.
-        autotools.install(args=["MAKE=:"])
+        # INFO: Skip installing manpages. See https://github.com/ThomasDickey/original-mawk/issues/103
+        autotools.install(args=["INSTALL_DATA=:"])
         rmdir(self, os.path.join(self.package_folder, "share"))
 
     def package_info(self):
