@@ -76,6 +76,9 @@ class PackageConan(ConanFile):
         self._patch_sources()
         autotools = Autotools(self)
         autotools.configure()
+        if is_msvc(self) and self.version == "1.3.4-20260302":
+            # INFO: makebits.h is dependency for ".o" objects. See https://github.com/ThomasDickey/original-mawk/issues/104
+            autotools.make(target="makebits.h")
         autotools.make()
 
     def package(self):
