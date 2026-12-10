@@ -50,6 +50,7 @@ class S2nConan(ConanFile):
         tc.variables["BUILD_TESTING"] = False
         tc.variables["UNSAFE_TREAT_WARNINGS_AS_ERRORS"] = False
         tc.variables["SEARCH_LIBCRYPTO"] = False # see CMakeLists wrapper
+        tc.cache_variables["CMAKE_TRY_COMPILE_CONFIGURATION"] = str(self.settings.build_type)
         tc.generate()
         deps = CMakeDeps(self)
         deps.generate()
