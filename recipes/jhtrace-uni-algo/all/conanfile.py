@@ -1,9 +1,7 @@
 from conan import ConanFile
-from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
-from conan.tools.layout import basic_layout
 from conan.tools.scm import Version
 import os
 
@@ -30,23 +28,7 @@ class UniAlgoConan(ConanFile):
         "shared": False,
         "fPIC": True,
         "header_only": False
-    }
-
-    @property
-    def _min_cppstd(self):
-        return "17"
-
-    @property
-    def _compilers_minimum_version(self):
-        return {
-            "Visual Studio": "16",
-            "msvc": "192",
-            "gcc": "7",
-            "clang": "8",
-            "apple-clang": "11",
-        }
-
-    def config_options(self):
+    }    def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
@@ -58,60 +40,39 @@ class UniAlgoConan(ConanFile):
             self.options.rm_safe("fPIC")
 
     def layout(self):
-        if self.options.header_only:
-            basic_layout(self, src_folder="src")
-        else:
-            cmake_layout(self, src_folder="src")
+        cmake_layout(self, src_folder="src")
 
     def package_id(self):
         if self.info.options.header_only:
             self.info.clear()
 
     def validate(self):
-        check_min_cppstd(self, self._min_cppstd)
-
-        minimum_version = self._compilers_minimum_version.get(str(self.settings.compiler), False)
-        if minimum_version and Version(self.settings.compiler.version) < minimum_version:
-            raise ConanInvalidConfiguration(
-                f"{self.ref} requires C++{self._min_cppstd}, which your compiler does not support."
-            )
+        check_min_cppstd(self, 17)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
     def generate(self):
-        if not self.options.header_only:
-            tc = CMakeToolchain(self)
-            tc.variables["UNI_ALGO_HEADER_ONLY"] = self.options.header_only
-            tc.generate()
+        tc = CMakeToolchain(self)
+        tc.variables["UNI_ALGO_HEADER_ONLY"] = self.options.header_only
+        tc.generate()
 
     def build(self):
-        if not self.options.header_only:
-            cmake = CMake(self)
-            cmake.configure()
-            cmake.build()
-
-    def package(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()    def package(self):
         copy(self, pattern="LICENSE.md", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
         copy(self, pattern="LICENSE.txt", dst=os.path.join(self.package_folder, "licenses"),
              src=os.path.join(self.source_folder, "include", "uni_algo", "impl", "data"))
-        if self.options.header_only:
-            copy(
-                self,
-                pattern="*.h",
-                dst=os.path.join(self.package_folder, "include"),
-                src=os.path.join(self.source_folder, "include"),
-            )
-        else:
-            cmake = CMake(self)
-            cmake.install()
-            rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
-            rmdir(self, os.path.join(self.package_folder, "share"))
-
+        cmake = CMake(self)
+        cmake.install()
+        rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
+        rmdir(self, os.path.join(self.package_folder, "share"))
     def package_info(self):
         if self.options.header_only:
             self.cpp_info.bindirs = []
             self.cpp_info.libdirs = []
+            self.cpp_info.defines.append("UNI_ALGO_STATIC_DATA")
         else:
 
             if self.options.shared:
@@ -129,3 +90,6 @@ class UniAlgoConan(ConanFile):
         # The fork keeps the upstream CMake package and target names
         self.cpp_info.set_property("cmake_file_name", "uni-algo")
         self.cpp_info.set_property("cmake_target_name", "uni-algo::uni-algo")
+
+
+
