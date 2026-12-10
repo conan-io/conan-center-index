@@ -31,6 +31,8 @@ class PackageConan(ConanFile):
 
     def layout(self):
         basic_layout(self, src_folder="src")
+        # INFO: Use in-source build. See https://github.com/ThomasDickey/original-mawk/issues/103
+        self.folders.build = self.folders.source
 
     def build_requirements(self):
         if self._settings_build.os == "Windows":
@@ -79,8 +81,7 @@ class PackageConan(ConanFile):
     def package(self):
         copy(self, pattern="COPYING", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
         autotools = Autotools(self)
-        # INFO: Skip installing manpages. See https://github.com/ThomasDickey/original-mawk/issues/103
-        autotools.install(args=["INSTALL_DATA=:"])
+        autotools.install()
         rmdir(self, os.path.join(self.package_folder, "share"))
 
     def package_info(self):
