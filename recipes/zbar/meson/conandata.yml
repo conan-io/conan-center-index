@@ -1,0 +1,7 @@
+sources:
+  "0.23.94":
+    url: "https://github.com/mchehab/zbar/archive/refs/tags/0.23.94.tar.gz"
+    sha256: "15d3c7c2f8cb0b294c3d22ef434aaa4956b4992ecf5bb11c5a91aea039342c73"
+  "0.23.95":
+    url: "https://github.com/mchehab/zbar/archive/refs/tags/0.23.95.tar.gz"
+    sha256: "3bad3fe7b8764c6e2131cba91d40e22567a1365352914b62b55247b49124ed33"

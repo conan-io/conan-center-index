@@ -2,3 +2,6 @@ sources:
   "0.23.92":
     url: "https://github.com/mchehab/zbar/archive/refs/tags/0.23.92.tar.gz"
     sha256: "dffc16695cb6e42fa318a4946fd42866c0f5ab735f7eaf450b108d1c3a19b4ba"
+  "0.23.93":
+    url: "https://github.com/mchehab/zbar/archive/refs/tags/0.23.93.tar.gz"
+    sha256: "212dfab527894b8bcbcc7cd1d43d63f5604a07473d31a5f02889e372614ebe28"
