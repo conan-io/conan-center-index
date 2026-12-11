@@ -1,5 +1,6 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
+from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd, valid_min_cppstd
 from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get
 from conan.tools.layout import basic_layout
@@ -65,6 +66,9 @@ class StduuidConan(ConanFile):
             self.requires("ms-gsl/4.0.0", transitive_headers=True)
         if self.settings.os == "Linux" and Version(self.version) <= "1.0":
             self.requires("util-linux-libuuid/2.39", transitive_headers=True, transitive_libs=True)
+        elif self.settings.os == "Linux" and self.options.get_safe("with_system_generator"):
+            # uuid.h includes <uuid/uuid.h> and calls uuid_generate() when UUID_SYSTEM_GENERATOR is defined
+            self.requires("util-linux-libuuid/2.41.2", transitive_headers=True, transitive_libs=True)
 
     def package_id(self):
         self.info.clear()
@@ -98,6 +102,9 @@ class StduuidConan(ConanFile):
             self.cpp_info.defines.append("LIBUUID_CPP20_OR_GREATER")
         if self.options.get_safe("with_system_generator"):
             self.cpp_info.defines.append("UUID_SYSTEM_GENERATOR")
+            if is_apple_os(self):
+                # uuid.h uses CFUUIDCreate() and friends on Apple platforms
+                self.cpp_info.frameworks = ["CoreFoundation"]
         if self.options.get_safe("with_time_generator"):
             self.cpp_info.defines.append("UUID_TIME_GENERATOR")
 
