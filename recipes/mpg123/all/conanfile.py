@@ -4,14 +4,13 @@ from conan.tools.apple import is_apple_os, fix_apple_shared_install_name
 from conan.tools.cmake import cmake_layout, CMake, CMakeDeps, CMakeToolchain
 from conan.tools.layout import basic_layout
 from conan.tools.gnu import Autotools, AutotoolsDeps, AutotoolsToolchain
-from conan.tools.files import get, copy, export_conandata_patches, apply_conandata_patches, replace_in_file, rmdir, rm
+from conan.tools.files import get, copy, rmdir, rm
 from conan.tools.microsoft import is_msvc
 from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
 from conan.tools.build import cross_building
-from conan.tools.scm import Version
 import os
 
-required_conan_version = ">=1.53.0"
+required_conan_version = ">=2.1"
 
 
 class Mpg123Conan(ConanFile):
@@ -22,6 +21,7 @@ class Mpg123Conan(ConanFile):
     homepage = "http://mpg123.org/"
     license = "LGPL-2.1-or-later", "GPL-2.0-or-later"
     settings = "os", "compiler", "build_type", "arch"
+    package_type = "library"
     options = {
         "shared": [True, False],
         "fPIC": [True, False],
@@ -59,9 +59,6 @@ class Mpg123Conan(ConanFile):
             "libalsa": "alsa",
         }.get(str(self.options.module), str(self.options.module))
 
-    def export_sources(self):
-        export_conandata_patches(self)
-
     def config_options(self):
         if self.settings.os == "Windows":
             self.options.rm_safe("fPIC")
@@ -93,8 +90,10 @@ class Mpg123Conan(ConanFile):
 
     def build_requirements(self):
         if not self.conf.get("tools.gnu:pkg_config", default=False, check_type=str):
-            self.tool_requires("pkgconf/2.0.3")
-        if self.settings.arch in ["x86", "x86_64"]:
+            self.tool_requires("pkgconf/[>=2.2 <3]")
+        if is_msvc(self):
+            self.tool_requires("cmake/[>=3.27]")
+        if is_msvc(self) and self.settings.arch in ["x86", "x86_64"]:
             self.tool_requires("yasm/1.3.0")
         if self.settings_build.os == "Windows" and not is_msvc(self):
             self.win_bash = True
@@ -146,6 +145,7 @@ class Mpg123Conan(ConanFile):
                 f"--enable-modules=no",
                 f"--enable-shared={yes_no(self.options.shared)}",
                 f"--enable-static={yes_no(not self.options.shared)}",
+                "--enable-yasm=no",
             ])
             if is_apple_os(self):
                 # Needed for fix_apple_shared_install_name invocation in package method
@@ -158,18 +158,11 @@ class Mpg123Conan(ConanFile):
             tc.generate()
 
     def build(self):
-        apply_conandata_patches(self)
         if is_msvc(self):
             cmake = CMake(self)
             cmake.configure(build_script_folder=os.path.join(self.source_folder, "ports", "cmake"))
             cmake.build()
         else:
-            if Version(self.version) < "1.33.0" and self.settings.compiler == "apple-clang" and cross_building(self):
-                # when testing if the assembler supports avx - propagate cflags (CFLAGS) to the assembler
-                # (which should contain "-arch x86_64" when crossbuilding with appleclang)
-                replace_in_file(self, os.path.join(self.source_folder, "configure"),
-                                    "$CCAS -c -o conftest.o",
-                                    "$CCAS $CFLAGS -c -o conftest.o")
             autotools = Autotools(self)
             autotools.configure()
             autotools.make()
