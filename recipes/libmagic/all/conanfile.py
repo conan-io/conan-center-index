@@ -2,10 +2,12 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import fix_apple_shared_install_name
 from conan.tools.build import cross_building
+from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain
 from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
-from conan.tools.files import copy, get, rm, rmdir, rename
+from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir, rename
 from conan.tools.gnu import Autotools, AutotoolsToolchain
 from conan.tools.layout import basic_layout
+from conan.tools.microsoft import is_msvc
 import os
 
 required_conan_version = ">=1.52.0"
@@ -29,6 +31,9 @@ class LibmagicConan(ConanFile):
         "fPIC": True,
     }
 
+    def export_sources(self):
+        export_conandata_patches(self)
+
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
@@ -43,6 +48,10 @@ class LibmagicConan(ConanFile):
         basic_layout(self, src_folder="src")
 
     def requirements(self):
+        if self.settings.os == "Windows":
+            self.requires("tre/cci.20230717")
+            self.requires("dirent/1.24")
+            return
         self.requires("bzip2/1.0.8")
         self.requires("xz_utils/[>=5.4.5 <6]")
         self.requires("zlib/[>=1.2.11 <2]")
@@ -51,16 +60,18 @@ class LibmagicConan(ConanFile):
         # self.requires("lzlib/1.13")
 
     def validate(self):
-        if self.settings.os == "Windows":
-            raise ConanInvalidConfiguration("Windows is not supported yet")
+        if self.settings.os == "Windows" and not is_msvc(self):
+            raise ConanInvalidConfiguration("The native Windows build requires MSVC")
 
     def build_requirements(self):
-        self.tool_requires("libtool/2.4.7")
+        if self.settings.os != "Windows":
+            self.tool_requires("libtool/2.4.7")
         if cross_building(self):
             self.tool_requires(str(self.ref))
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        apply_conandata_patches(self)
 
     def generate(self):
         env = VirtualBuildEnv(self)
@@ -68,6 +79,16 @@ class LibmagicConan(ConanFile):
         if not cross_building(self):
             env = VirtualRunEnv(self)
             env.generate(scope="build")
+        if self.settings.os == "Windows":
+            CMakeDeps(self).generate()
+            tc = CMakeToolchain(self)
+            tc.variables["FILE_MAGIC_INSTALL_DIR"] = "res"
+            if cross_building(self):
+                bindir = self.dependencies.build[self.name].cpp_info.bindirs[0]
+                program = "file.exe" if self.settings_build.os == "Windows" else "file"
+                tc.variables["FILE_COMPILE"] = os.path.join(bindir, program).replace("\\", "/")
+            tc.generate()
+            return
         tc = AutotoolsToolchain(self)
         # Set from 'auto' to explicitly enabled
         tc.configure_args.append(f"--enable-bzlib={self.dependencies['bzip2'].package_folder}")
@@ -78,6 +99,11 @@ class LibmagicConan(ConanFile):
         tc.generate()
 
     def build(self):
+        if self.settings.os == "Windows":
+            cmake = CMake(self)
+            cmake.configure(build_script_folder=os.path.join(self.source_folder, "msvc"))
+            cmake.build()
+            return
         autotools = Autotools(self)
         autotools.autoreconf()
         autotools.configure()
@@ -85,6 +111,9 @@ class LibmagicConan(ConanFile):
 
     def package(self):
         copy(self, "COPYING", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
+        if self.settings.os == "Windows":
+            CMake(self).install()
+            return
         autotools = Autotools(self)
         autotools.install()
         fix_apple_shared_install_name(self)
@@ -98,5 +127,7 @@ class LibmagicConan(ConanFile):
         self.cpp_info.set_property("pkg_config_name",  "libmagic")
         self.cpp_info.libs = ["magic"]
         self.runenv_info.define_path("MAGIC", os.path.join(self.package_folder, "res", "magic.mgc"))
-        if self.settings.os in ["Linux", "FreeBSD"]:
+        if self.settings.os == "Windows":
+            self.cpp_info.system_libs = ["shlwapi"]
+        elif self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs.append("m")
