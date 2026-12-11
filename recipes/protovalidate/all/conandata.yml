@@ -1,0 +1,9 @@
+sources:
+  "1.2.2":
+    # C++ implementation (release v1.2.0), which pins protovalidate 1.2.2 for its proto definitions
+    protovalidate-cc:
+      url: "https://github.com/bufbuild/protovalidate-cc/archive/refs/tags/v1.2.0.tar.gz"
+      sha256: "975146a7567167677b05da3eaf7271be8c11a89e1389e490cf7c403b56980e86"
+    protovalidate:
+      url: "https://github.com/bufbuild/protovalidate/releases/download/v1.2.2/protovalidate-1.2.2.tar.gz"
+      sha256: "94a5df7b3f33fe8153c2b8f753bfcbe2968773553cccea800d3228e0d938e9b2"
