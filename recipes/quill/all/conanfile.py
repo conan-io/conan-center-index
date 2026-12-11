@@ -11,11 +11,11 @@ required_conan_version = ">=2.0"
 
 class QuillConan(ConanFile):
     name = "quill"
-    description = "Asynchronous Low Latency C++ Logging Library"
+    description = "Easy-to-use, low-latency asynchronous C++17 logging and metrics library"
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://github.com/odygrd/quill/"
-    topics = ("logging", "log", "async", "header-only")
+    topics = ("logging", "log", "async", "low-latency", "structured-logging", "json", "metrics", "cpp17", "header-only")
     package_type = "header-library"
     settings = "os", "arch", "compiler", "build_type"
 
