@@ -1,0 +1,4 @@
+sources:
+  "1.1.4":
+    url: "https://github.com/thorvg/thorvg/releases/download/v1.1.4/thorvg-1.1.4.tar.xz"
+    sha256: "b448d88a005173e56d668d7baa08925b65569589226f73f2146775b0f796ce6c"
