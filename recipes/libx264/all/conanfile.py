@@ -131,7 +131,11 @@ class LibX264Conan(ConanFile):
         if extra_ldflags:
             args["--extra-ldflags"] = " ".join(extra_ldflags)
         tc.update_configure_args(args)
-        tc.generate()
+        tc_env = tc.environment()
+        if self._with_nasm:
+            # Conan >= 2.30 puts C compiler flags into ASFLAGS on Apple, which nasm rejects
+            tc_env.unset("ASFLAGS")
+        tc.generate(tc_env)
 
     def build(self):
         with chdir(self, self.source_folder):
