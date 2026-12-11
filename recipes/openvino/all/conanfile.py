@@ -158,7 +158,7 @@ class OpenvinoConan(ConanFile):
             self.requires("opencl-icd-loader/2023.04.17")
             self.requires("rapidjson/cci.20220822")
             if Version(self.version) >= "2026.1.0":
-                self.requires("level-zero/1.28.2")
+                self.requires("level-zero/1.36.0")
         if self._protobuf_required:
             if Version(self.version) >= "2026.1.0":
                 self.requires("protobuf/[>=4.25.3 <7]")
