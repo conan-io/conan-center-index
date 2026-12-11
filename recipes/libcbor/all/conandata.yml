@@ -1,4 +1,7 @@
 sources:
+  "0.15.1":
+    url: "https://github.com/PJK/libcbor/archive/v0.15.1.tar.gz"
+    sha256: "c91d9ecbb5c85a019a0529350e5fc6c9b93375f39ae16b337059ca4fa520bc53"
   "0.14.0":
     url: "https://github.com/PJK/libcbor/archive/v0.14.0.tar.gz"
     sha256: "a8c1516e741562cf95aa4479c64916c3d4d2623e24fdc35e414e2320e7300aae"
