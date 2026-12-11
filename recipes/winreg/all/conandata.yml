@@ -1,4 +1,10 @@
 sources:
+  "6.5.1":
+    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.5.1.tar.gz"
+    sha256: "a0f1e4d53013a068d271e114cb96014ae302e14d4701d872a405bb7f81acf1ab"
+  "6.4.0":
+    url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.4.0.tar.gz"
+    sha256: "a983d129b31cda357e118469d80e60bea2e8fa33010c6b40669ccd8f5f9896c2"
   "6.2.0":
     url: "https://github.com/GiovanniDicanio/WinReg/archive/refs/tags/v6.2.0.tar.gz"
     sha256: "9dc1b287fb8c765a35791bf0deea0da81e52a969827bc2d8777f54f26ade588d"
