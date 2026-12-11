@@ -125,9 +125,7 @@ class GrpcConan(ConanFile):
         self.requires("openssl/[>=1.1 <4]")
         self.requires("zlib/[>=1.2.11 <2]")
         if self.options.get_safe("with_libsystemd"):
-            if Version(self.version) >= "1.86.0":
-                self.requires("libsystemd/262.2")
-            elif Version(self.version) >= "1.67.0":
+            if Version(self.version) >= "1.67.0":
                 self.requires("libsystemd/255.10")
             else:
                 self.requires("libsystemd/255")
