@@ -13,7 +13,7 @@ class DispensoPackage(ConanFile):
     description = "Dispenso is a library for working with sets of tasks in parallel"
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "https://github.com/facebookincubator/dispenso"
+    homepage = "https://github.com/dispenso-cpp/dispenso"
     topics = ("tasks", "parallel", "threads")
     package_type = "library"
     settings = "os", "arch", "compiler", "build_type"
@@ -70,6 +70,12 @@ class DispensoPackage(ConanFile):
 
         self.cpp_info.set_property("cmake_file_name", "Dispenso")
         self.cpp_info.set_property("cmake_target_name", "Dispenso::dispenso")
+
+        if self.options.shared:
+            # Consumers of the shared library need it too: on Windows it makes
+            # DISPENSO_DLL_ACCESS expand to dllimport (dispenso's own CMake
+            # package exports it as a PUBLIC definition).
+            self.cpp_info.defines.append("DISPENSO_SHARED_LIB")
 
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs.extend(["pthread", "m"])
