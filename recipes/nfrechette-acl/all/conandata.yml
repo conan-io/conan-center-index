@@ -11,3 +11,6 @@ sources:
   "2.1.0":
     url: "https://github.com/nfrechette/acl/archive/v2.1.0.tar.gz"
     sha256: "0ac8473cd30eb768bae1ef58558e3088242d6fef81f727ce7b5ff5af9be74fce"
+  "2.2.0":
+    url: "https://github.com/nfrechette/acl/archive/v2.2.0.tar.gz"
+    sha256: "a456ec324d887b991796cb2badb54d2dc2dcc04013e106ea025fb27a29b53091"
