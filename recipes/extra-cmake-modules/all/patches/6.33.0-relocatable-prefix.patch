@@ -1,0 +1,17 @@
+Resolve ECM_PREFIX relative to the installed config, as proposed in
+https://invent.kde.org/frameworks/extra-cmake-modules/-/merge_requests/637.
+In Conan, the package prefix is a cache directory, not a suitable default
+installation destination for consuming projects.
+
+--- a/ECMConfig.cmake.in
++++ b/ECMConfig.cmake.in
+@@ -9 +9 @@
+-set(ECM_PREFIX "@CMAKE_INSTALL_PREFIX@")
++set(ECM_PREFIX "${PACKAGE_PREFIX_DIR}")
+--- a/kde-modules/KDEInstallDirsCommon.cmake
++++ b/kde-modules/KDEInstallDirsCommon.cmake
+@@ -246,4 +245,0 @@
+-# Only supported since cmake 3.7
+-if(CMAKE_INSTALL_PREFIX_INITIALIZED_TO_DEFAULT)
+-    set(CMAKE_INSTALL_PREFIX "${ECM_PREFIX}" CACHE PATH "Install path prefix" FORCE)
+-endif()
