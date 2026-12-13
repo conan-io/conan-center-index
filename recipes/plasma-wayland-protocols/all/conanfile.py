@@ -4,7 +4,7 @@ from pathlib import Path
 
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get
+from conan.tools.files import copy, get, replace_in_file
 
 required_conan_version = ">=2.0"
 
@@ -30,11 +30,15 @@ class PlasmaWaylandProtocolsConan(ConanFile):
 
     def source(self) -> None:
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        # Installing protocol data only needs the common directories, not Qt's qtpaths.
+        replace_in_file(self, str(Path(self.source_folder) / "CMakeLists.txt"),
+                        "include(KDEInstallDirs)", "include(KDEInstallDirsCommon)")
 
     def generate(self) -> None:
         toolchain = CMakeToolchain(self)
         toolchain.variables["ECM_DIR"] = self.dependencies.build["extra-cmake-modules"].cpp_info.builddirs[0]
         toolchain.variables["BUILD_TESTING"] = False
+        toolchain.variables["KDE_INSTALL_DATAROOTDIR"] = "share"
         toolchain.generate()
 
     def build(self) -> None:

@@ -16,4 +16,5 @@ class TestPackageConan(ConanFile):
         cmake_layout(self)
 
     def test(self) -> None:
-        CMake(self).configure()
+        package = self.dependencies["plasma-wayland-protocols"].package_folder
+        CMake(self).configure(variables={"TEST_PACKAGE_DIR": package.replace("\\", "/")})
