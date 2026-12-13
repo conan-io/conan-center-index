@@ -61,6 +61,9 @@ class WaylandProtocolsConan(ConanFile):
         meson = Meson(self)
         meson.install()
         rmdir(self, os.path.join(self.package_folder, "res", "pkgconfig"))
+        if Version(self.version) >= "1.46":
+            # The XML package must not depend on the host's wayland-scanner version.
+            rmdir(self, os.path.join(self.package_folder, "include"))
 
     def package_info(self):
         pkgconfig_variables = {
