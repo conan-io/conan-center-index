@@ -70,6 +70,12 @@ class EmSDKConan(ConanFile):
     def _em_cache(self):
         return os.path.join(self.package_folder, "bin", ".emscripten_cache")
 
+    @property
+    def _python(self):
+        exe = "python.exe" if self.settings.os == "Windows" else os.path.join("bin", "python3")
+        pythons = glob.glob(os.path.join(self.package_folder, "bin", "python", "*", exe))
+        return pythons[0] if pythons else None
+
     def generate(self):
         env = Environment()
         env.prepend_path("PATH", self._paths)
@@ -77,8 +83,6 @@ class EmSDKConan(ConanFile):
         env.define_path("EMSCRIPTEN", self._emscripten)
         env.define_path("EM_CONFIG", self._em_config)
         env.define_path("EM_CACHE", self._em_cache)
-        # The bundled python is only installed by build(); until then, never another emsdk's
-        env.unset("EMSDK_PYTHON")
         env.vars(self, scope="emsdk").save_script("emsdk_env_file")
 
     @staticmethod
@@ -96,12 +100,14 @@ class EmSDKConan(ConanFile):
         with open(os.path.join(self.source_folder, "emsdk_manifest.json"), "r") as f:
             data = json.load(f)
             tools = data["tools"]
-            if self.settings.os == "Windows":
+            # On macOS too since 4.0, as emsdk does: the system python3 can be older than 3.10
+            if self.settings.os == "Windows" or (self.settings.os == "Macos" and Version(self.version) >= "4.0.0"):
                 # The newest python for this machine: Emscripten 5.x needs python 3.10 or newer, and
                 # the manifest lists the old 3.9.2 first
+                url = "windows_url" if self.settings.os == "Windows" else "macos_url"
                 arch = "arm64" if str(self._settings_build.arch).startswith("armv8") else "x86_64"
                 pythons = [it for it in tools if it["id"] == "python" and it.get("arch") == arch
-                           and "windows_url" in it and not it.get("is_old", False)]
+                           and url in it and not it.get("is_old", False)]
                 if pythons:
                     python = max(pythons, key=lambda it: Version(it["version"].split("-")[0]))
                 else:
@@ -144,7 +150,13 @@ class EmSDKConan(ConanFile):
                               "set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)",
                               "set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)")
         if not cross_building(self):
-            self.run("embuilder build MINIMAL", env=["conanemsdk", "conanrun"]) # force cache population
+            env = Environment()
+            if self._python:
+                env.define_path("EMSDK_PYTHON", self._python)
+            else:
+                env.unset("EMSDK_PYTHON")
+            with env.vars(self).apply():
+                self.run("embuilder build MINIMAL", env=["conanemsdk", "conanrun"]) # force cache population
             # the line below forces emscripten to accept the cache as-is, even after re-location
             # https://github.com/emscripten-core/emscripten/issues/15053#issuecomment-920950710
             os.remove(os.path.join(self._em_cache, "sanity.txt"))
@@ -160,6 +172,12 @@ class EmSDKConan(ConanFile):
         self.cpp_info.includedirs = []
         self.cpp_info.libdirs = []
         self.cpp_info.resdirs = []
+
+        # emcc.bat runs %EMSDK_PYTHON%, which an emsdk installed on the machine may set user-wide
+        if self._python:
+            self.buildenv_info.define_path("EMSDK_PYTHON", self._python)
+        else:
+            self.buildenv_info.unset("EMSDK_PYTHON")
 
         # If we are not building for Emscripten, probably we don't want to inject following environment variables,
         #   but it might be legit use cases... until we find them, let's be conservative.
@@ -177,12 +195,6 @@ class EmSDKConan(ConanFile):
         self.buildenv_info.define_path("EMSCRIPTEN", self._emscripten)
         self.buildenv_info.define_path("EM_CONFIG", self._em_config)
         self.buildenv_info.define_path("EM_CACHE",  self._em_cache)
-        # emcc.bat runs %EMSDK_PYTHON%, which an emsdk installed on the machine may set user-wide
-        pythons = glob.glob(os.path.join(self.package_folder, "bin", "python", "*", "python.exe"))
-        if pythons:
-            self.buildenv_info.define_path("EMSDK_PYTHON", pythons[0])
-        else:
-            self.buildenv_info.unset("EMSDK_PYTHON")
 
         compiler_executables = {
             "c": self._define_tool_var("emcc"),
