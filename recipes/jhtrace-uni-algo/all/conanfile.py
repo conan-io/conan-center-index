@@ -1,0 +1,97 @@
+from conan import ConanFile
+from conan.tools.build import check_min_cppstd
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
+from conan.tools.files import copy, get, rmdir
+from conan.tools.scm import Version
+import os
+
+required_conan_version = ">=2"
+
+
+class UniAlgoConan(ConanFile):
+    name = "jhtrace-uni-algo"
+    description = "Unicode Algorithms Implementation for C/C++ (maintained fork of uni-algo)"
+    license = "(Unlicense OR MIT) AND Unicode-3.0"
+    url = "https://github.com/conan-io/conan-center-index"
+    homepage = "https://github.com/jhtrace/uni-algo"
+    topics = ("unicode", "utf-8", "utf-16", "header-only")
+    settings = "os", "arch", "compiler", "build_type"
+    package_type = "library"
+    # Installs the same headers, libraries and CMake target as the original uni-algo
+    provides = "uni-algo"
+    options = {
+        "shared": [True, False],
+        "fPIC": [True, False],
+        "header_only": [True, False]
+    }
+    default_options = {
+        "shared": False,
+        "fPIC": True,
+        "header_only": False
+    }
+
+    def config_options(self):
+        if self.settings.os == "Windows":
+            del self.options.fPIC
+
+    def configure(self):
+        if self.options.header_only:
+            self.options.rm_safe("fPIC")
+            self.options.rm_safe("shared")
+        elif self.options.shared:
+            self.options.rm_safe("fPIC")
+
+    def layout(self):
+        cmake_layout(self, src_folder="src")
+
+    def package_id(self):
+        if self.info.options.header_only:
+            self.info.clear()
+
+    def validate(self):
+        check_min_cppstd(self, 17)
+
+    def source(self):
+        get(self, **self.conan_data["sources"][self.version], strip_root=True)
+
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.variables["UNI_ALGO_HEADER_ONLY"] = self.options.header_only
+        tc.generate()
+
+    def build(self):
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
+
+    def package(self):
+        copy(self, pattern="LICENSE.md", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
+        copy(self, pattern="LICENSE.txt", dst=os.path.join(self.package_folder, "licenses"),
+             src=os.path.join(self.source_folder, "include", "uni_algo", "impl", "data"))
+        cmake = CMake(self)
+        cmake.install()
+        rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
+        rmdir(self, os.path.join(self.package_folder, "share"))
+
+    def package_info(self):
+        if self.options.header_only:
+            self.cpp_info.bindirs = []
+            self.cpp_info.libdirs = []
+            self.cpp_info.defines.append("UNI_ALGO_STATIC_DATA")
+        else:
+
+            if self.options.shared:
+                self.cpp_info.defines.append("UNI_ALGO_DLL_IMPORT")
+            ver = Version(self.version)
+            lib_name = "uni-algo"
+            if self.settings.os == "Windows" and self.options.shared:
+                lib_name += f"-v{ver.major}-{ver.minor}"
+            if self.settings.build_type == "Debug":
+                lib_name += "-debug"
+            self.cpp_info.libs = [lib_name]
+        if self.settings.os in ["Linux", "FreeBSD"]:
+            self.cpp_info.system_libs.append("m")
+
+        # The fork keeps the upstream CMake package and target names
+        self.cpp_info.set_property("cmake_file_name", "uni-algo")
+        self.cpp_info.set_property("cmake_target_name", "uni-algo::uni-algo")
