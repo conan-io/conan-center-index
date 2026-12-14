@@ -35,7 +35,7 @@ class OpenApiGeneratorConan(ConanFile):
         download(
                 self,
                 url=v["url"],
-                filename=os.path.join(self.source_folder, "openapi-generator.jar"),
+                filename=os.path.join(self.source_folder, "openapi-generator-cli.jar"),
                 sha256=v["sha256"],
                 )
         download(
@@ -47,7 +47,7 @@ class OpenApiGeneratorConan(ConanFile):
 
     def package(self):
         copy(self, pattern="LICENSE", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
-        copy(self, pattern="openapi-generator.jar", dst=os.path.join(self.package_folder, "res"), src=self.source_folder)
+        copy(self, pattern="openapi-generator-cli.jar", dst=os.path.join(self.package_folder, "res"), src=self.source_folder)
         if self.settings.os == "Windows":
             save(self,
                  path=os.path.join(self.package_folder, "bin", "openapi-generator.bat"),
@@ -73,5 +73,6 @@ class OpenApiGeneratorConan(ConanFile):
         self.cpp_info.libdirs = []
         self.cpp_info.resdirs = []
         self.cpp_info.includedirs = []
-        jar = os.path.join(self.package_folder, "res", "openapi-generator.jar")
+        self.cpp_info.bindirs.append("res")
+        jar = os.path.join(self.package_folder, "res", "openapi-generator-cli.jar")
         self.runenv_info.prepend_path("CLASSPATH", jar)
