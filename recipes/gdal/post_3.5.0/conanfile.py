@@ -300,6 +300,10 @@ class GdalConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 17)
+        if self.options.with_arrow and Version(self.dependencies["arrow"].ref.version) >= "23.0.0":
+            # Arrow >= 23 public headers require C++20 (std::span, <bit>), included by the Arrow/Parquet drivers.
+            # Upstream propagates it via INTERFACE cxx_std_20 on the Arrow targets, which CMakeDeps does not model.
+            check_min_cppstd(self, 20)
 
         if self.options.with_pcre and self.options.with_pcre2:
             raise ConanInvalidConfiguration("Enable either pcre or pcre2, not both")

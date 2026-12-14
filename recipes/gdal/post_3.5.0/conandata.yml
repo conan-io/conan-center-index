@@ -1,9 +1,9 @@
 sources:
-  "3.13.0":
-    url: "https://github.com/OSGeo/gdal/releases/download/v3.13.0/gdal-3.13.0.tar.gz"
-    sha256: "1eb8c56a8cea4d3c733d90a719540c1aab981e4eb15e03057092e69b2935ae73"
+  "3.13.3":
+    url: "https://github.com/OSGeo/gdal/releases/download/v3.13.3/gdal-3.13.3.tar.gz"
+    sha256: "5e0c388d83da2d686cc00a40272882432cdb54edff43d4af173e532844a0a0ea"
 patches:
-  "3.13.0":
+  "3.13.3":
     - patch_file: "patches/3.13.x/0-replace-find-package.patch"
     - patch_file: "patches/3.13.x/2-allow-cycles-in-cmake-targets.patch"
     - patch_file: "patches/3.13.x/3-skip-sqlite-check-when-disabled.patch"
