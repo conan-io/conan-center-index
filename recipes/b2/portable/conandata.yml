@@ -1,4 +1,7 @@
 sources:
+  "5.6.2":
+    url: "https://github.com/bfgroup/b2/releases/download/5.6.2/b2-5.6.2.tar.bz2"
+    sha256: "f188023fb13c1a00e1decbf73d9a01dec244a53096973f82cf43b5568af4c42a"
   "5.6.1":
     url: "https://github.com/bfgroup/b2/releases/download/5.6.1/b2-5.6.1.tar.bz2"
     sha256: "2020bd49c65b474d8bda141a3d13b7aacd442fe390d66eb7b8f6b0042dae3dc1"
