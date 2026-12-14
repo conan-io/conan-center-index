@@ -1,5 +1,8 @@
 # Add only the SDK release versions from https://github.com/KhronosGroup/glslang/tags for consistency
 sources:
+  "1.4.363.0":
+    url: "https://github.com/KhronosGroup/glslang/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+    sha256: "cda24ec765e6d2845d106b7caa593f34127195a88524cf87821ff0088fb6edec"
   "1.4.357.0":
     url: "https://github.com/KhronosGroup/glslang/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz"
     sha256: "81038794e20494556edbcc0fc70fa984d71d1b440f9c49adf2cbaaa60a519757"
