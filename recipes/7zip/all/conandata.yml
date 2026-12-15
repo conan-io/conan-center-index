@@ -1,13 +1,6 @@
 sources:
-  "26.01":
+  "26.06":
     url:
-      - https://www.7-zip.org/a/7z2601-src.tar.xz
-      - https://github.com/ip7z/7zip/releases/download/26.01/7z2601-src.tar.xz
-      - https://sourceforge.net/projects/sevenzip/files/7-Zip/26.01/7z2601-src.tar.xz
-    sha256: "b2389e0e930b2f9a348cf0fe7d9870a46482a8ec044ee0bdf42e2136db31c3d6"
-  "25.01":
-    url:
-      - https://www.7-zip.org/a/7z2501-src.tar.xz
-      - https://github.com/ip7z/7zip/releases/download/25.01/7z2501-src.tar.xz
-      - https://sourceforge.net/projects/sevenzip/files/7-Zip/25.01/7z2501-src.tar.xz
-    sha256: "ed087f83ee789c1ea5f39c464c55a5c9d4008deb0efe900814f2df262b82c36e"
+      - https://github.com/ip7z/7zip/releases/download/26.06/7z2606-src.tar.xz
+      - https://sourceforge.net/projects/sevenzip/files/7-Zip/26.06/7z2606-src.tar.xz
+    sha256: "a4e374c8f864f51df48c2cfd0e1413ec3b2ea030deae852d6a655402ebb61ac4"

@@ -1,39 +1,59 @@
 sources:
-  "4.3.3":
+  "4.5.1":
     Linux:
       armv8:
-        url: "https://cmake.org/files/v4.3/cmake-4.3.3-linux-aarch64.tar.gz"
-        sha256: "9ea38356dbd3e32e51029a3e09a0f2f8e117ef4fbcaad7a21ffb36409bbd5cb4"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-aarch64.tar.gz"
+          - "https://cmake.org/files/v4.5/cmake-4.5.1-linux-aarch64.tar.gz"
+        sha256: "3bec208f11ed96c173032eeaf97937c54dd246acefee22acd7794a6b4e70d536"
       x86_64:
-        url: "https://cmake.org/files/v4.3/cmake-4.3.3-linux-x86_64.tar.gz"
-        sha256: "927b2368a946c37269c3a66225ab00544e756459cdd0b5d0da438694fb9ff802"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-linux-x86_64.tar.gz"
+          - "https://cmake.org/files/v4.5/cmake-4.5.1-linux-x86_64.tar.gz"
+        sha256: "83b71181fb62b4fe8f26067a9321448572e7a43bd04ff6c7f54a24c33698f16d"
     Macos:
       universal:
-        url: "https://cmake.org/files/v4.3/cmake-4.3.3-macos-universal.tar.gz"
-        sha256: "5221a13450c7a0219a2a0d1b6c9085eb06489721fafd8488ccebc1584175d2fb"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-macos-universal.tar.gz"
+          - "https://cmake.org/files/v4.5/cmake-4.5.1-macos-universal.tar.gz"
+        sha256: "e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d"
     Windows:
       armv8:
-        url: "https://cmake.org/files/v4.3/cmake-4.3.3-windows-arm64.zip"
-        sha256: "db6e902b5ba6a08d0abed136763c4bd95adda17e882d659c0f5d14fe158f7395"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-arm64.zip"
+          - "https://cmake.org/files/v4.5/cmake-4.5.1-windows-arm64.zip"
+        sha256: "6782f11382941bb85c406eb3bd32a702222d8956535ae9cec5ee77395be2cc78"
       x86_64:
-        url: "https://cmake.org/files/v4.3/cmake-4.3.3-windows-x86_64.zip"
-        sha256: "935ade9e5e8723583c07f44c5592cea2a1c8f65c56ca7e07b34c025c880e0bd6"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-windows-x86_64.zip"
+          - "https://cmake.org/files/v4.5/cmake-4.5.1-windows-x86_64.zip"
+        sha256: "bfe6eadb245dc8213e0d3feea316b520cb2aae92f5667ffd76059ba6b05c430c"
   "3.31.12":
     Linux:
       armv8:
-        url: "https://cmake.org/files/v3.31/cmake-3.31.12-linux-aarch64.tar.gz"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-linux-aarch64.tar.gz"
+          - "https://cmake.org/files/v3.31/cmake-3.31.12-linux-aarch64.tar.gz"
         sha256: "83f8fd91d2038a56556e1400390fcfe42f79602940c494f6c6f1cdae7f9e7f40"
       x86_64:
-        url: "https://cmake.org/files/v3.31/cmake-3.31.12-linux-x86_64.tar.gz"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-linux-x86_64.tar.gz"
+          - "https://cmake.org/files/v3.31/cmake-3.31.12-linux-x86_64.tar.gz"
         sha256: "0dc2e9a6860f06bf10bd8fadc03e35d9eeb4df46e33763a7e480e987758f385c"
     Macos:
       universal:
-        url: "https://cmake.org/files/v3.31/cmake-3.31.12-macos10.10-universal.tar.gz"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-macos10.10-universal.tar.gz"
+          - "https://cmake.org/files/v3.31/cmake-3.31.12-macos10.10-universal.tar.gz"
         sha256: "cf096d869d45b79f5ce82f3d6abffa44f983fc146fee13cfe59024911e6975af"
     Windows:
       armv8:
-        url: "https://cmake.org/files/v3.31/cmake-3.31.12-windows-arm64.zip"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-windows-arm64.zip"
+          - "https://cmake.org/files/v3.31/cmake-3.31.12-windows-arm64.zip"
         sha256: "e4160c1842dea858ad376ff2ec17587104515b51714eca5963b8bdd798105553"
       x86_64:
-        url: "https://cmake.org/files/v3.31/cmake-3.31.12-windows-x86_64.zip"
+        url:
+          - "https://github.com/Kitware/CMake/releases/download/v3.31.12/cmake-3.31.12-windows-x86_64.zip"
+          - "https://cmake.org/files/v3.31/cmake-3.31.12-windows-x86_64.zip"
         sha256: "0c4baa40f28b3f8225eb3fdf6946c987b4fe901403b4eaf2fbbd9378100aaa0c"

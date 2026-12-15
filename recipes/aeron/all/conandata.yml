@@ -1,4 +1,4 @@
 sources:
-  "1.51.0":
-    url: "https://github.com/real-logic/aeron/archive/1.51.0.tar.gz"
-    sha256: "9a2bc09aa84ce5d7fdf5f3454bf3dccd0b1adea0c9f9e25b8f5f4948fcc659dd"
+  "1.54.4":
+    url: "https://github.com/aeron-io/aeron/archive/1.54.4.tar.gz"
+    sha256: "121401504645495cf1875f5997ed0bbfd7366711187cd0e8d25110909c100f8a"

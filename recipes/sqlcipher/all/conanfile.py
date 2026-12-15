@@ -3,8 +3,6 @@ import os
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os, fix_apple_shared_install_name
-from conan.tools.build import cross_building
-from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
 from conan.tools.files import apply_conandata_patches, chdir, copy, export_conandata_patches, get, replace_in_file, rm, rmdir, mkdir
 from conan.tools.gnu import Autotools, AutotoolsDeps, AutotoolsToolchain
 from conan.tools.layout import basic_layout
@@ -96,10 +94,10 @@ class SqlcipherConan(ConanFile):
         }.get(str(self.options.temporary_store))
 
     def _generate_msvc(self):
-        env = VirtualBuildEnv(self)
-        env.generate()
-
         tc = NMakeToolchain(self)
+        if not self.options.shared and (Version(self.version) > "4.6.1" or self.settings.arch == "x86"):
+            # INFO: Mimic FOR_WIN10 to avoid regression and breaking consumers
+            tc.extra_cflags.append("-guard:cf")
         env = tc.environment()
         crypto_dep = self.dependencies[str(self.options.crypto_library)].cpp_info
         env.define("TLIBS", " ".join(lib + ".lib" for lib in crypto_dep.libs + crypto_dep.system_libs))
@@ -108,6 +106,12 @@ class SqlcipherConan(ConanFile):
         env.define("NO_TCL", "1")
         env.define("USE_AMALGAMATION", "1")
         opt_feature_flags = ["-DSQLCIPHER_CRYPTO_OPENSSL"]
+        if not self.options.shared:
+            # INFO: Mimic FOR_WIN10 to avoid regression and breaking consumers
+            opt_feature_flags += [
+                "-DSQLITE_ENABLE_FTS4=1",
+                "-DSQLITE_ENABLE_API_ARMOR=1",
+                "-DSQLITE_OMIT_LOCALTIME=1"]
         tc.extra_ldflags.append("-lcrypto")
         if self.options.enable_column_metadata:
             opt_feature_flags.append("-DSQLITE_ENABLE_COLUMN_METADATA")
@@ -121,13 +125,19 @@ class SqlcipherConan(ConanFile):
             env.define("SQLITE_TEMP_STORE", self._temp_store_nmake_value)
         env.define("OPT_FEATURE_FLAGS", " ".join(opt_feature_flags))
         env.define("TCLSH_CMD", self.dependencies.build['tcl'].runenv_info.vars(self)['TCLSH'])
+        env.define("WITHOUT_JIMSH", "1")
 
         if not is_msvc_static_runtime(self):
             env.define("USE_CRT_DLL", "1")
         if self.settings.build_type == "Debug":
             env.define("DEBUG", "2")
-        env.define("FOR_WIN10", "1")
-        env.define("PLATFORM", {"x86": "x86", "x86_64": "x64"}[str(self.settings.arch)])
+        if self.options.shared:
+            env.define("FOR_WIN10", "1")
+        env.define("PLATFORM", {
+            "x86": "x86",
+            "x86_64": "x64",
+            "armv8": "arm64"
+            }[str(self.settings.arch)])
         tc.generate(env)
 
         tc = NMakeDeps(self)
@@ -141,13 +151,6 @@ class SqlcipherConan(ConanFile):
         return self.options.crypto_library == "commoncrypto" and is_apple_os(self)
 
     def _generate_unix(self):
-        env = VirtualBuildEnv(self)
-        env.generate()
-
-        if not cross_building(self):
-            env = VirtualRunEnv(self)
-            env.generate(scope="build")
-
         tc = AutotoolsToolchain(self)
         tc.update_configure_args({
             "--oldincludedir": None,  # remove this arg (SQLCipher/SQLite configure doesn't support it)

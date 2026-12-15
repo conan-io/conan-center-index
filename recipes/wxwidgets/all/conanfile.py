@@ -81,8 +81,12 @@ class wxWidgetsConan(ConanFile):
         if self.settings.os == "Windows":
             self.options.rm_safe("fPIC")
         if self.settings.os != "Linux":
-            self.options.rm_safe("secretstore")
             self.options.rm_safe("cairo")
+        # secretstore needs no extra dependency on macOS (Keychain, via the
+        # Security framework already linked below) - only strip it where
+        # wx doesn't support wxSecretStore without extra deps at all.
+        if self.settings.os not in ("Linux", "Macos"):
+            self.options.rm_safe("secretstore")
 
     def configure(self):
         if self.options.shared:
@@ -117,7 +121,7 @@ class wxWidgetsConan(ConanFile):
                 self.requires("gst-plugins-base/1.19.2")
             self.requires("libcurl/[>=7.78.0 <9]")
 
-        if self.options.get_safe("secretstore"):
+        if self.options.get_safe("secretstore") and self.settings.os == "Linux":
             self.requires("libsecret/[>=0.21.7 <1]")
         if self.options.jpeg == "libjpeg":
             self.requires("libjpeg/[>=9e]")
@@ -230,7 +234,7 @@ class wxWidgetsConan(ConanFile):
             deps.set_property("gtk", "cmake_file_name", "GTK3")
             deps.set_property("xkbcommon", "cmake_file_name", "XKBCommon")
             deps.set_property("xkbcommon", "cmake_additional_variables_prefixes", ["XKBCOMMON",])
-        if self.options.get_safe("secretstore"):
+        if self.options.get_safe("secretstore") and self.settings.os == "Linux":
             deps.set_property("libsecret", "cmake_file_name", "LIBSECRET")
         if self.options.webview:
             deps.set_property("libsoup", "cmake_file_name", "LIBSOUP")
@@ -313,14 +317,9 @@ class wxWidgetsConan(ConanFile):
             suffix = version_suffix_major_minor
         elif self.settings.os == "Windows":
             toolkit = "msw"
-            if is_msvc(self):
-                prefix = "wx"
-                version = f"{_version.major}{_version.minor}"
-                suffix = ""
-            else:
-                prefix = "wx_"
-                version = ""
-                suffix = version_suffix_major_minor
+            prefix = "wx"
+            version = f"{_version.major}{_version.minor}"
+            suffix = ""
 
         def base_library_pattern(library):
             return "{prefix}base{version}u{debug}_%s{suffix}" % library
@@ -409,7 +408,7 @@ class wxWidgetsConan(ConanFile):
                                "gcc": "gcc",
                                "clang": "clang"}.get(str(self.settings.compiler))
 
-            arch_suffix = "_x64" if self.settings.arch == "x86_64" else ""
+            arch_suffix = "_x64" if self.settings.arch in ["x86_64", "armv8"] else ""
             lib_suffix = "_dll" if self.options.shared else "_lib"
             basedir = f"{compiler_prefix}{arch_suffix}{lib_suffix}"
             libdir = os.path.join("lib", basedir)
@@ -465,6 +464,9 @@ class wxWidgetsConan(ConanFile):
                                                   "oleacc"])
         if is_msvc(self):
             self.cpp_info.includedirs.append(os.path.join("include", "msvc"))
+        elif self.settings.os == "Windows" and self.settings.compiler == "gcc":
+            # INFO: Upstream does not export include/wx for gcc on Windows
+            pass
         else:
             include_path = os.path.join("include", f"wx{version_suffix_major_minor}")
             self.cpp_info.includedirs = [include_path] + self.cpp_info.includedirs

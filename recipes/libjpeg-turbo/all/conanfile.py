@@ -1,8 +1,8 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
-from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout, CMakeDeps
 from conan.tools.env import VirtualBuildEnv
-from conan.tools.files import copy, get, replace_in_file, rm, rmdir, export_conandata_patches, apply_conandata_patches
+from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
 from conan.tools.scm import Version
 import os
@@ -47,15 +47,15 @@ class LibjpegTurboConan(ConanFile):
         "enable12bit": False,
     }
 
-    def export_sources(self):
-        export_conandata_patches(self)
-
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
         if Version(self.version) >= "3.0.0":
             del self.options.enable12bit
             del self.options.mem_src_dst
+        if Version(self.version) >= "3.2.0":
+            # Replaced by JNA: https://github.com/libjpeg-turbo/libjpeg-turbo/blob/3.2.0/jna/README.md
+            del self.options.java
 
     def configure(self):
         if self.options.shared:
@@ -64,7 +64,7 @@ class LibjpegTurboConan(ConanFile):
         self.settings.rm_safe("compiler.libcxx")
 
         if self.options.get_safe("enable12bit"):
-            del self.options.java
+            self.options.rm_safe("java")
             del self.options.turbojpeg
         if self.options.get_safe("enable12bit") or self.settings.os == "Emscripten":
             del self.options.SIMD
@@ -90,11 +90,10 @@ class LibjpegTurboConan(ConanFile):
 
     def build_requirements(self):
         if self.options.get_safe("SIMD") and self.settings.arch in ["x86", "x86_64"]:
-            self.tool_requires("nasm/2.15.05")
+            self.tool_requires("nasm/[*]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
-        apply_conandata_patches(self)
 
     @property
     def _is_arithmetic_encoding_enabled(self):
@@ -106,11 +105,18 @@ class LibjpegTurboConan(ConanFile):
         return self.options.get_safe("arithmetic_decoder", False) or \
                self.options.libjpeg7_compatibility or self.options.libjpeg8_compatibility
 
+    def requirements(self):
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            self.requires("zlib/[>=1.2.11 <2]")
+            self.requires("libspng/[>=0.7.4 <1]")
+
     def generate(self):
         env = VirtualBuildEnv(self)
         env.generate()
 
         tc = CMakeToolchain(self)
+        tc.blocks.remove("output_dirs")
+        tc.cache_variables["CMAKE_INSTALL_DEFAULT_LIBDIR"] = "lib"
         tc.variables["ENABLE_STATIC"] = not self.options.shared
         tc.variables["ENABLE_SHARED"] = self.options.shared
         tc.variables["WITH_SIMD"] = self.options.get_safe("SIMD", False)
@@ -119,26 +125,31 @@ class LibjpegTurboConan(ConanFile):
         tc.variables["WITH_JPEG7"] = self.options.libjpeg7_compatibility
         tc.variables["WITH_JPEG8"] = self.options.libjpeg8_compatibility
         tc.variables["WITH_TURBOJPEG"] = self.options.get_safe("turbojpeg", False)
-        tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
+        if self.options.get_safe("turbojpeg", False) and Version(self.version) >= "3.2.0":
+            tc.cache_variables["WITH_SYSTEM_ZLIB"] = True
+            tc.cache_variables["WITH_SYSTEM_SPNG"] = True
+        if Version(self.version) < "3.2.0":
+            tc.variables["WITH_JAVA"] = self.options.get_safe("java", False)
         tc.cache_variables["WITH_TOOLS"] = False
         if Version(self.version) < "3.0.0":
             tc.variables["WITH_MEM_SRCDST"] = self.options.get_safe("mem_src_dst", False)
             tc.variables["WITH_12BIT"] = self.options.enable12bit
         if is_msvc(self):
             tc.variables["WITH_CRT_DLL"] = True # avoid replacing /MD by /MT in compiler flags
-        if Version(self.version) <= "2.1.0":
-            tc.variables["CMAKE_MACOSX_BUNDLE"] = False # avoid configuration error if building for iOS/tvOS/watchOS
         if Version(self.version) < "3.0.2":
             tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
-        if self.options.get_safe("java", False):
-            tc.cache_variables["CMAKE_INSTALL_JAVADIR"] = os.path.join(self.package_folder, "lib", "java")
         tc.generate()
 
+        deps = CMakeDeps(self)
+        deps.generate()
+
     def _patch_sources(self):
-        # do not override /MT by /MD if shared
-        replace_in_file(self, os.path.join(self.source_folder, "sharedlib", "CMakeLists.txt"),
-                              """string(REGEX REPLACE "/MT" "/MD" ${var} "${${var}}")""",
-                              "")
+        if Version(self.version) < "3.2.0":
+            # do not override /MT by /MD if shared
+            # Fixed by https://github.com/libjpeg-turbo/libjpeg-turbo/commit/c39ea08d81553657da649bc870a206365163b822
+            replace_in_file(self, os.path.join(self.source_folder, "sharedlib", "CMakeLists.txt"),
+                                  """string(REGEX REPLACE "/MT" "/MD" ${var} "${${var}}")""",
+                                  "")
 
     def build(self):
         self._patch_sources()
@@ -152,7 +163,7 @@ class LibjpegTurboConan(ConanFile):
         cmake = CMake(self)
         cmake.install()
         # remove unneeded directories
-        rmdir(self, os.path.join(self.package_folder, "share"))
+        rmdir(self, os.path.join(self.package_folder, "share", "doc"))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
         rmdir(self, os.path.join(self.package_folder, "doc"))
@@ -177,3 +188,5 @@ class LibjpegTurboConan(ConanFile):
             self.cpp_info.components["turbojpeg"].set_property("cmake_target_name", f"libjpeg-turbo::turbojpeg{cmake_target_suffix}")
             self.cpp_info.components["turbojpeg"].set_property("pkg_config_name", "libturbojpeg")
             self.cpp_info.components["turbojpeg"].libs = [f"turbojpeg{lib_suffix}"]
+            if Version(self.version) >= "3.2.0":
+                self.cpp_info.components["turbojpeg"].requires = ["zlib::zlib", "libspng::libspng"]

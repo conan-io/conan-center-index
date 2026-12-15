@@ -3,9 +3,9 @@ project(test_package LANGUAGES CXX)
 
 find_package(Taskflow REQUIRED CONFIG)
 
-set(_CXX_STANDARD cxx_std_14)
-if (Taskflow_VERSION GREATER_EQUAL "3.0.0")
-    set(_CXX_STANDARD cxx_std_17)
+set(_CXX_STANDARD cxx_std_17)
+if (Taskflow_VERSION VERSION_GREATER_EQUAL "4.0.0")
+    set(_CXX_STANDARD cxx_std_20)
 endif()
 
 add_executable(${PROJECT_NAME} test_package.cpp)

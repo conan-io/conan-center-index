@@ -1,0 +1,4 @@
+sources:
+  "2.3.0":
+    url: "https://github.com/auto-differentiation/xad/archive/refs/tags/v2.3.0.tar.gz"
+    sha256: "142d877d57899ccc81ce973f073a509b30206b1e0be301521efffa244363b1ab"

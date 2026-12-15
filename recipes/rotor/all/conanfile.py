@@ -3,8 +3,9 @@ from conan import ConanFile
 from conan.tools.build import check_min_cppstd
 from conan.tools.files import get, rmdir, copy
 from conan.tools.cmake import CMakeToolchain, CMake, CMakeDeps, cmake_layout
+from conan.tools.scm import Version
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.10"
 
 class RotorConan(ConanFile):
     name = "rotor"
@@ -43,7 +44,7 @@ class RotorConan(ConanFile):
             self.options.rm_safe("fPIC")
 
     def requirements(self):
-        self.requires("boost/1.84.0", transitive_headers=True)
+        self.requires("boost/[>=1.84.0 <=1.91.0]", transitive_headers=True)
         if self.options.get_safe("enable_ev", False):
             self.requires("libev/4.33")
         if self.options.get_safe("enable_fltk", False):
@@ -62,6 +63,8 @@ class RotorConan(ConanFile):
         tc.cache_variables["ROTOR_BUILD_FLTK"] = self.options.enable_fltk
         tc.generate()
         tc = CMakeDeps(self)
+        if Version(self.dependencies["boost"].ref.version) >= "1.89.0":
+            tc.set_property("boost::headers", "cmake_target_aliases", ["Boost::system"])
         tc.generate()
 
     def validate(self):
@@ -87,7 +90,7 @@ class RotorConan(ConanFile):
 
     def package_info(self):
         self.cpp_info.components["core"].libs = ["rotor"]
-        self.cpp_info.components["core"].requires = ["boost::date_time", "boost::system", "boost::regex"]
+        self.cpp_info.components["core"].requires = ["boost::date_time", "boost::headers", "boost::regex"]
 
         if not self.options.multithreading:
             self.cpp_info.components["core"].defines.append("ROTOR_BUILD_THREAD_UNSAFE")

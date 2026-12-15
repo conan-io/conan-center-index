@@ -49,10 +49,10 @@ MergeDate: Mon Apr 13 08:46:20 2026
  2 files changed, 4 insertions(+), 6 deletions(-)
 
 diff --git a/Configurations/10-main.conf b/Configurations/10-main.conf
-index 76cbf0ffa0c1b..c7002eff39273 100644
+index 14c1fbc..d5481cb 100644
 --- a/Configurations/10-main.conf
 +++ b/Configurations/10-main.conf
-@@ -1541,10 +1541,10 @@ my %targets = (
+@@ -1543,10 +1543,10 @@ my %targets = (
                                  "UNICODE", "_UNICODE",
                                  "_CRT_SECURE_NO_DEPRECATE",
                                  "_WINSOCK_DEPRECATED_NO_WARNINGS"),
@@ -67,7 +67,7 @@ index 76cbf0ffa0c1b..c7002eff39273 100644
          shared_defflag   => '',
          shared_ldflag    => "/dll",
 diff --git a/Configurations/windows-makefile.tmpl b/Configurations/windows-makefile.tmpl
-index a3c52ac19d44e..16fed4670d8e5 100644
+index a3c52ac..16fed46 100644
 --- a/Configurations/windows-makefile.tmpl
 +++ b/Configurations/windows-makefile.tmpl
 @@ -450,7 +450,7 @@ uninstall: {- "uninstall_docs" if !$disabled{docs}; -} uninstall_sw {- $disabled

@@ -94,4 +94,4 @@ class ReadLineConan(ConanFile):
         fix_apple_shared_install_name(self)
 
     def package_info(self):
-        self.cpp_info.libs = ["history", "readline"]
+        self.cpp_info.libs = ["readline", "history"]

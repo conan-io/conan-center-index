@@ -1,4 +1,7 @@
 sources:
+  "2.3.8":
+    url: "https://github.com/eProsima/Fast-CDR/archive/v2.3.8.tar.gz"
+    sha256: "408620ee49c76350b1c5808698fb5925b9d4bb97e7bf26eca3bb3e12bd7b7bde"
   "2.3.5":
     url: "https://github.com/eProsima/Fast-CDR/archive/v2.3.5.tar.gz"
     sha256: "e0af6cde06c4a43d90fa905c6d15721435520a26f0ba168ed13dfda45d164001"

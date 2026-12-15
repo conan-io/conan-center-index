@@ -1,10 +1,9 @@
 from conan import ConanFile
-from conan.tools.files import copy, get, rmdir, rm
+from conan.tools.files import copy, get, rmdir, rm, replace_in_file
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeToolchain, CMakeDeps, cmake_layout
 from conan.tools.apple import is_apple_os
 from conan.tools.microsoft import is_msvc
-from conan.errors import ConanInvalidConfiguration
 import os
 
 
@@ -38,17 +37,21 @@ class bgfxConan(ConanFile):
             self.requires("xorg/system")
             self.requires("opengl/system")
             # INFO: Wayland is optional, but we enable it by default on Linux - CMakeLists.txt:46
-            self.requires("wayland/1.23.92")
+            self.requires("wayland/[>=1.22.0 <2]")
         # INFO: miniz, tinyexr and libsquish are vendored in bgfx as well
         self.requires("miniz/3.0.2")
-        if not self.options.shared:
-            # INFO: bimg_encode and bimg_decode are only built for static bgfx
+        if not self.options.shared or self.options.tools:
+            # INFO: bimg_encode and bimg_decode are only installed for static bgfx
+            # The tool texturec requires bimg_encode and bimg_decode
             self.requires("tinyexr/1.0.7")
             self.requires("libsquish/1.15")
         # INFO: glflags and spirv-tools are vendored only. No need to add them as dependencies
 
+    def build_requirements(self):
+        self.tool_requires("cmake/[>=3.21]")
+
     def validate(self):
-        check_min_cppstd(self, 17)
+        check_min_cppstd(self, 20)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -69,14 +72,24 @@ class bgfxConan(ConanFile):
         tc.cache_variables["BGFX_OPENGLES_VERSION"] = 30
         tc.generate()
         deps = CMakeDeps(self)
+        # bgfx.cmake links these through ${MINIZ_LIBRARIES}, ${TINYEXR_LIBRARIES} and
+        # ${LIBSQUISH_LIBRARIES} on every platform; without the prefixes the variables
+        # are empty and texturec fails to link miniz (tinyexr Pxr24) on Windows.
+        deps.set_property("miniz", "cmake_additional_variables_prefixes", ["MINIZ",])
+        deps.set_property("tinyexr", "cmake_additional_variables_prefixes", ["TINYEXR",])
+        deps.set_property("libsquish", "cmake_additional_variables_prefixes", ["LIBSQUISH",])
         if self.settings.os == "Linux":
-            deps.set_property("miniz", "cmake_additional_variables_prefixes", ["MINIZ",])
-            deps.set_property("tinyexr", "cmake_additional_variables_prefixes", ["TINYEXR",])
-            deps.set_property("libsquish", "cmake_additional_variables_prefixes", ["LIBSQUISH",])
             deps.set_property("wayland", "cmake_target_name", "wayland-egl")
         deps.generate()
 
     def build(self):
+        # INFO: Use Conan's miniz instead of the vendored one
+        replace_in_file(self, os.path.join(self.source_folder, "bimg/src/image_decode.cpp"), "<miniz/miniz.c>", "<miniz/miniz.h>")
+        if self.options.shared and not self.options.tools:
+            # INFO: bimg_encode and bimg_decode are only installed for static bgfx or consumed by tools.
+            # Remove them from CMakeLists.txt to avoid need extra dependencies for shared bgfx without tools
+            replace_in_file(self, os.path.join(self.source_folder, "cmake/bimg/CMakeLists.txt"), "include(bimg_decode.cmake)", "")
+            replace_in_file(self, os.path.join(self.source_folder, "cmake/bimg/CMakeLists.txt"), "include(bimg_encode.cmake)", "")
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
@@ -130,6 +143,14 @@ class bgfxConan(ConanFile):
             self.cpp_info.components["encode"].set_property("cmake_target_name", "bgfx::bimg_encode")
             self.cpp_info.components["encode"].libs = ["bimg_encode"]
             self.cpp_info.components["encode"].requires = ["bx", "libsquish::libsquish", "tinyexr::tinyexr"]
+        elif self.options.shared and self.options.tools:
+            self.cpp_info.components["decode"].libdirs = []
+            self.cpp_info.components["decode"].includedirs = []
+            self.cpp_info.components["decode"].requires = ["bx", "miniz::miniz", "tinyexr::tinyexr"]
+
+            self.cpp_info.components["encode"].libdirs = []
+            self.cpp_info.components["encode"].includedirs = []
+            self.cpp_info.components["encode"].requires = ["bx", "libsquish::libsquish", "tinyexr::tinyexr"]
 
         self.cpp_info.components["bgfx"].set_property("cmake_target_name", "bgfx::bgfx")
         self.cpp_info.components["bgfx"].libs = ["bgfx"]
@@ -152,3 +173,5 @@ class bgfxConan(ConanFile):
                 self.cpp_info.components[tool].location = os.path.join(self.package_folder, "bin", tool)
                 self.cpp_info.components[tool].libdirs = []
                 self.cpp_info.components[tool].includedirs = []
+                if tool == "texturec":
+                    self.cpp_info.components[tool].requires = ["bimg", "decode", "encode"]
