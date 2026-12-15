@@ -1,4 +1,7 @@
 sources:
+  "10.50":
+    url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2"
+    sha256: "7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d"
   "10.49":
     url: "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
     sha256: "53c156e1ba416a20da8e65395daa132da0d80e76910424caca3fcdae7831d384"
