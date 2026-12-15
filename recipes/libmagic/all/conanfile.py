@@ -5,9 +5,9 @@ from conan.tools.build import cross_building
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain
 from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
 from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir, rename
-from conan.tools.gnu import Autotools, AutotoolsToolchain
+from conan.tools.gnu import Autotools, AutotoolsDeps, AutotoolsToolchain
 from conan.tools.layout import basic_layout
-from conan.tools.microsoft import is_msvc
+from conan.tools.microsoft import is_msvc, unix_path
 import os
 
 required_conan_version = ">=1.52.0"
@@ -33,6 +33,16 @@ class LibmagicConan(ConanFile):
 
     def export_sources(self):
         export_conandata_patches(self)
+
+    @property
+    def _use_cmake(self):
+        return self.settings.os == "Windows"
+
+    @property
+    def _file_compiler(self):
+        bindir = self.dependencies.build[self.name].cpp_info.bindirs[0]
+        program = "file.exe" if self.settings_build.os == "Windows" else "file"
+        return os.path.join(bindir, program)
 
     def config_options(self):
         if self.settings.os == "Windows":
@@ -64,7 +74,11 @@ class LibmagicConan(ConanFile):
             raise ConanInvalidConfiguration("The native Windows build requires MSVC")
 
     def build_requirements(self):
-        if self.settings.os != "Windows":
+        if not self._use_cmake:
+            if self.settings_build.os == "Windows":
+                self.win_bash = True
+                if not self.conf.get("tools.microsoft.bash:path", check_type=str):
+                    self.tool_requires("msys2/cci.latest")
             self.tool_requires("libtool/2.4.7")
         if cross_building(self):
             self.tool_requires(str(self.ref))
@@ -79,27 +93,25 @@ class LibmagicConan(ConanFile):
         if not cross_building(self):
             env = VirtualRunEnv(self)
             env.generate(scope="build")
-        if self.settings.os == "Windows":
+        if self._use_cmake:
             CMakeDeps(self).generate()
             tc = CMakeToolchain(self)
             tc.variables["FILE_MAGIC_INSTALL_DIR"] = "res"
             if cross_building(self):
-                bindir = self.dependencies.build[self.name].cpp_info.bindirs[0]
-                program = "file.exe" if self.settings_build.os == "Windows" else "file"
-                tc.variables["FILE_COMPILE"] = os.path.join(bindir, program).replace("\\", "/")
+                tc.variables["FILE_COMPILE"] = self._file_compiler.replace("\\", "/")
             tc.generate()
             return
+        # configure's --enable-* switches are booleans. Supply host paths through the build flags.
+        AutotoolsDeps(self).generate()
         tc = AutotoolsToolchain(self)
-        # Set from 'auto' to explicitly enabled
-        tc.configure_args.append(f"--enable-bzlib={self.dependencies['bzip2'].package_folder}")
-        tc.configure_args.append(f"--enable-xzlib={self.dependencies['xz_utils'].package_folder}")
-        tc.configure_args.append(f"--enable-zlib={self.dependencies['zlib'].package_folder}")
-        tc.configure_args.append(f"--enable-zstdlib={self.dependencies['zstd'].package_folder}")
-        tc.configure_args.append(f"--disable-lzlib")
+        tc.configure_args.extend(["--enable-bzlib", "--enable-xzlib", "--enable-zlib",
+                                  "--enable-zstdlib", "--disable-lzlib"])
+        if cross_building(self):
+            tc.make_args.append(f"FILE_COMPILE={unix_path(self, self._file_compiler)}")
         tc.generate()
 
     def build(self):
-        if self.settings.os == "Windows":
+        if self._use_cmake:
             cmake = CMake(self)
             cmake.configure(build_script_folder=os.path.join(self.source_folder, "msvc"))
             cmake.build()
@@ -111,7 +123,7 @@ class LibmagicConan(ConanFile):
 
     def package(self):
         copy(self, "COPYING", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
-        if self.settings.os == "Windows":
+        if self._use_cmake:
             CMake(self).install()
             return
         autotools = Autotools(self)
