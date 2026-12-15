@@ -16,7 +16,7 @@ class AeronConan(ConanFile):
     description = "Efficient reliable UDP unicast, UDP multicast, and IPC message transport"
     topics = ("udp", "messaging", "low-latency")
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "https://github.com/real-logic/aeron"
+    homepage = "https://github.com/aeron-io/aeron"
     license = "Apache-2.0"
 
     package_type = "library"
