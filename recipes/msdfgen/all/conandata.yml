@@ -1,4 +1,7 @@
 sources:
+  "1.13.1":
+    url: "https://github.com/Chlumsky/msdfgen/archive/refs/tags/v1.13.1.tar.gz"
+    sha256: "ad381b09ef61af235690ea96eefafd01fd35f5163bcb6ad73db7904997675b71"
   "1.12":
     url: "https://github.com/Chlumsky/msdfgen/archive/refs/tags/v1.12.tar.gz"
     sha256: "f058117496097217d12e4ea86adbff8467adaf6f12af793925d243b86b0c4f57"
