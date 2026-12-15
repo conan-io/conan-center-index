@@ -1,0 +1,4 @@
+sources:
+  "2.1.1":
+    url: "https://github.com/ximicpp/XBuffer/releases/download/v2.1.1/xbuffer-2.1.1.tar.gz"
+    sha256: "80ef4b6d1344df99fbc3bd615bfb07ee3c849b955b9d3842677c9fb0a1abed34"
