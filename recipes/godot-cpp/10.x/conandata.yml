@@ -1,8 +1,17 @@
 sources:
+  "10.0.1":
+    url: "https://github.com/godotengine/godot-cpp/archive/refs/tags/10.0.1-stable.tar.gz"
+    sha256: "c9add3f7bc69b3f893071a30179553e59b3f150c5c589a925830ee36c2daa239"
   "10.0.0":
     url: "https://github.com/godotengine/godot-cpp/archive/refs/tags/10.0.0-stable.tar.gz"
     sha256: "ebbf64f0f8f8b8b66bc4bc4d3797db97f95b19cf0dfb5b3f8cf56683d9df7db4"
 patches:
+  "10.0.1":
+    - patch_file: "patches/0001-stable-lib-output-name.patch"
+    - patch_file: "patches/0002-honor-position-independent-code.patch"
   "10.0.0":
     - patch_file: "patches/0001-stable-lib-output-name.patch"
     - patch_file: "patches/0002-honor-position-independent-code.patch"
+api_versions:
+  "10.0.1": ["4.3", "4.4", "4.5", "4.6", "4.7", "4.8"]
+  "10.0.0": ["4.3", "4.4", "4.5", "4.6", "4.7"]
