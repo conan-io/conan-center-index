@@ -1,5 +1,5 @@
 versions:
-  "2.10.21+cpprest-lts":
+  "2.10.22+cpprest-lts":
     folder: "all"
   "2.10.19":
     folder: "all"

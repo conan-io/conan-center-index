@@ -1,7 +1,7 @@
 sources:
-  "2.10.21+cpprest-lts":
-    url: "https://github.com/cpprest-lts/cpprestsdk/archive/refs/tags/v2.10.21+cpprest-lts.tar.gz"
-    sha256: "11d10f2365ac526e842ce9b13e366f1430895dc915ac11cd0777ac3ef9d88564"
+  "2.10.22+cpprest-lts":
+    url: "https://github.com/cpprest-lts/cpprestsdk/archive/refs/tags/v2.10.22+cpprest-lts.tar.gz"
+    sha256: "4b3b6c447f9c6828edc073108bcb5343138259d490dd6556f6b4adef76d1e69f"
   "2.10.19":
     url: "https://github.com/microsoft/cpprestsdk/archive/refs/tags/v2.10.19.tar.gz"
     sha256: "4b0d14e5bfe77ce419affd253366e861968ae6ef2c35ae293727c1415bd145c8"
