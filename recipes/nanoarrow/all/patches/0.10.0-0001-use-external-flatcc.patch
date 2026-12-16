@@ -1,0 +1,80 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 42b39be..a536ebc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -192,73 +192,8 @@ if(NANOARROW_IPC)
+       OFF
+       CACHE INTERNAL "")
+ 
+-  # A flatcc installation is unlikely, so default to building the vendored one
+-  if(NOT NANOARROW_FLATCC_INCLUDE_DIR AND NOT NANOARROW_FLATCC_ROOT_DIR)
+-
+-    # If the bundler didn't already assign the source files for the library, do so here
+-    if(NOT NANOARROW_BUNDLE)
+-      set(NANOARROW_FLATCC_BUILD_SOURCES
+-          thirdparty/flatcc/src/runtime/builder.c thirdparty/flatcc/src/runtime/emitter.c
+-          thirdparty/flatcc/src/runtime/verifier.c thirdparty/flatcc/src/runtime/refmap.c)
+-      set(NANOARROW_FLATCC_INCLUDE_DIR
+-          "${CMAKE_CURRENT_LIST_DIR}/thirdparty/flatcc/include")
+-    else()
+-      set(NANOARROW_FLATCC_INCLUDE_DIR "${NANOARROW_BUILD_INCLUDE_DIR}")
+-    endif()
+-
+-    add_library(flatccrt STATIC ${NANOARROW_FLATCC_BUILD_SOURCES})
+-    target_include_directories(flatccrt
+-                               PUBLIC $<BUILD_INTERFACE:${NANOARROW_FLATCC_INCLUDE_DIR}>
+-                                      $<INSTALL_INTERFACE:include>)
+-    set_target_properties(flatccrt PROPERTIES POSITION_INDEPENDENT_CODE ON)
+-    install(TARGETS flatccrt
+-            EXPORT nanoarrow-exports
+-            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+-            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+-            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+-    add_library(nanoarrow::flatccrt ALIAS flatccrt)
+-
+-  elseif(NOT NANOARROW_FLATCC_ROOT_DIR)
+-    # Prefer a static flatccrt but fall back to a shared one
+-    find_library(NANOARROW_FLATCC_LIBRARY
+-                 NAMES "${CMAKE_STATIC_LIBRARY_PREFIX}flatccrt${CMAKE_STATIC_LIBRARY_SUFFIX}"
+-                       flatccrt
+-                 PATHS "${NANOARROW_FLATCC_LIB_DIR}"
+-                 NO_DEFAULT_PATH REQUIRED)
+-    add_library(nanoarrow::flatccrt UNKNOWN IMPORTED)
+-    set_target_properties(nanoarrow::flatccrt
+-                          PROPERTIES IMPORTED_LOCATION "${NANOARROW_FLATCC_LIBRARY}"
+-                                     INTERFACE_INCLUDE_DIRECTORIES
+-                                     "${NANOARROW_FLATCC_INCLUDE_DIR}")
+-
+-  elseif(NOT NANOARROW_FLATCC_INCLUDE_DIR)
+-    set(NANOARROW_FLATCC_INCLUDE_DIR "${NANOARROW_FLATCC_ROOT_DIR}/include")
+-    # Prefer a static flatccrt but fall back to a shared one
+-    find_library(NANOARROW_FLATCC_LIBRARY
+-                 NAMES "${CMAKE_STATIC_LIBRARY_PREFIX}flatccrt${CMAKE_STATIC_LIBRARY_SUFFIX}"
+-                       flatccrt
+-                 PATHS "${NANOARROW_FLATCC_ROOT_DIR}/lib"
+-                 NO_DEFAULT_PATH REQUIRED)
+-    find_library(NANOARROW_FLATCC_LIBRARY_DEBUG
+-                 NAMES "${CMAKE_STATIC_LIBRARY_PREFIX}flatccrt_d${CMAKE_STATIC_LIBRARY_SUFFIX}"
+-                       flatccrt_d
+-                       "${CMAKE_STATIC_LIBRARY_PREFIX}flatccrt${CMAKE_STATIC_LIBRARY_SUFFIX}"
+-                       flatccrt
+-                 PATHS "${NANOARROW_FLATCC_ROOT_DIR}/debug/lib"
+-                 NO_DEFAULT_PATH)
+-    add_library(nanoarrow::flatccrt UNKNOWN IMPORTED)
+-    set_target_properties(nanoarrow::flatccrt
+-                          PROPERTIES IMPORTED_LOCATION "${NANOARROW_FLATCC_LIBRARY}"
+-                                     IMPORTED_LOCATION_RELEASE
+-                                     "${NANOARROW_FLATCC_LIBRARY}"
+-                                     INTERFACE_INCLUDE_DIRECTORIES
+-                                     "${NANOARROW_FLATCC_INCLUDE_DIR}")
+-    if(NANOARROW_FLATCC_LIBRARY_DEBUG)
+-      set_target_properties(nanoarrow::flatccrt
+-                            PROPERTIES IMPORTED_LOCATION_DEBUG
+-                                       "${NANOARROW_FLATCC_LIBRARY_DEBUG}")
+-    endif()
+-  endif()
++  find_package(flatcc REQUIRED CONFIG)
++  add_library(nanoarrow::flatccrt ALIAS flatcc::flatcc)
+ 
+   get_target_property(NANOARROW_FLATCC_EXTERNAL nanoarrow::flatccrt IMPORTED)
+ 
