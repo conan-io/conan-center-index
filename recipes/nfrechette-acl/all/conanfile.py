@@ -38,7 +38,10 @@ class AclConan(ConanFile):
         basic_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("rtm/2.2.0")
+        if Version(self.version) >= "2.2.0":
+            self.requires("rtm/2.4.0")
+        else:
+            self.requires("rtm/2.2.0")
 
     def package_id(self):
         self.info.clear()
