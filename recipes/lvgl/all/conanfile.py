@@ -50,6 +50,6 @@ class PackageLVGLConan(ConanFile):
 
     def package_info(self):
         self.cpp_info.libs = ["lvgl"]
-        self.cpp_info.defines = ["LV_CONF_INCLUDE_SIMPLE"]
+        self.cpp_info.defines = ["LV_CONF_INCLUDE_SIMPLE", "LV_KCONFIG_IGNORE"]
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs = ["m"]
