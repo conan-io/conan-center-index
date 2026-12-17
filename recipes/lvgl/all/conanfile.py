@@ -39,8 +39,6 @@ class PackageLVGLConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["LV_FETCH_DEPENDENCIES"] = False
-        tc.cache_variables["CONFIG_LV_BUILD_DEMOS"] = False
-        tc.cache_variables["CONFIG_LV_BUILD_EXAMPLES"] = False
         tc.cache_variables["CONFIG_LV_USE_THORVG"] = False
         tc.cache_variables["LV_BUILD_CONF_PATH"] = os.path.join(self.source_folder, "lv_conf_template.h").replace("\\", "/")
         tc.generate()
