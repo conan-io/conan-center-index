@@ -34,7 +34,7 @@ Custom patch provided by the Conan Center Index.
  # <</mark>>
  !ELSE
  SHELL_CORE_LIB =
-@@ -1807,7 +1807,7 @@ ALL_TCL_TARGETS =
+@@ -1808,7 +1808,7 @@ ALL_TCL_TARGETS =
  # This is the default Makefile target.  The objects listed here
  # are what get build when you type just "make" with no arguments.
  #
@@ -43,7 +43,7 @@ Custom patch provided by the Conan Center Index.
  
  # Targets that require the Tcl library.
  #
-@@ -1831,11 +1831,11 @@ jimsh0.exe:	$(TOP)\autosetup\jimsh0.c
+@@ -1832,11 +1832,11 @@ jimsh0.exe:	$(TOP)\autosetup\jimsh0.c
  	cl -DHAVE__FULLPATH=1 $(TOP)\autosetup\jimsh0.c
  
  # <<mark>>
@@ -58,7 +58,7 @@ Custom patch provided by the Conan Center Index.
  
  tclsqlite3.def:	tclsqlite.lo
  	echo EXPORTS > tclsqlite3.def
-@@ -1873,9 +1873,9 @@ $(SQLITE3DLL):	$(LIBOBJ) $(LIBRESOBJS) $(CORE_LINK_DEP)
+@@ -1874,9 +1874,9 @@ $(SQLITE3DLL):	$(LIBOBJ) $(LIBRESOBJS) $(CORE_LINK_DEP)
  	$(LD) $(LDFLAGS) $(LTLINKOPTS) $(LTLIBPATHS) /DLL $(CORE_LINK_OPTS) /OUT:$@ $(LIBOBJ) $(LIBRESOBJS) $(LTLIBS) $(TLIBS)
  
  # <<block2>>
