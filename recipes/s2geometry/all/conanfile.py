@@ -79,6 +79,9 @@ class S2GeometryConan(ConanFile):
         tc.variables["GOOGLETEST_ROOT"] = False
         tc.variables["BUILD_EXAMPLES"] = False
         tc.variables["BUILD_TESTS"] = False
+        if is_msvc(self) and Version(self.version) >= "0.14.0":
+            # hidden friends of ExactFloat must not leak into the enclosing namespace
+            tc.extra_cxxflags.append("/permissive-")
         tc.generate()
         tc = CMakeDeps(self)
         tc.generate()
