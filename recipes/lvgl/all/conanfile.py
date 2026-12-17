@@ -1,8 +1,6 @@
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir, replace_in_file
-from conan.tools.apple import is_apple_os
-from conan.errors import ConanInvalidConfiguration
 import os
 
 
@@ -29,12 +27,6 @@ class PackageLVGLConan(ConanFile):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
         # INFO: Enable the default configuration - It's disabled by default
         replace_in_file(self, os.path.join(self.source_folder, "lv_conf_template.h"), '#if 0 /* Set this to "1" to enable content */', "#if 1")
-
-    def validate(self):
-        if is_apple_os(self) and self.options.shared:
-            raise ConanInvalidConfiguration("Can build as static library on Apple OS only. See https://github.com/lvgl/lvgl/issues/11099")
-        if self.settings.os == "Windows" and self.options.shared:
-            raise ConanInvalidConfiguration("Shared builds are not supported on Windows. See https://github.com/lvgl/lvgl/issues/11107")
 
     def generate(self):
         tc = CMakeToolchain(self)
