@@ -1,4 +1,7 @@
 sources:
+  "1.46":
+    url: "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.46/downloads/wayland-protocols-1.46.tar.xz"
+    sha256: "fd0de056a895fa48bd1aa5f0b8dfeed454101b88bc7e1c61a953422eb71db167"
   "1.45":
     url: "https://gitlab.freedesktop.org/wayland/wayland-protocols/-/releases/1.45/downloads/wayland-protocols-1.45.tar.xz"
     sha256: "4d2b2a9e3e099d017dc8107bf1c334d27bb87d9e4aff19a0c8d856d17cd41ef0"
