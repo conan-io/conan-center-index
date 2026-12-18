@@ -91,7 +91,7 @@ class OpenImageIOConan(ConanFile):
         # Required libraries
         self.requires("zlib/[>=1.2.11 <2]")
         if Version(self.version) < "3.0":
-            self.requires("boost/1.84.0")
+            self.requires("boost/1.91.0")
         self.requires("libtiff/[>=4.6.0 <5]")
         self.requires("imath/[>3.1.9 <4]", transitive_headers=True)
         self.requires("openexr/[>=3.2.3 <4]")
@@ -258,6 +258,8 @@ class OpenImageIOConan(ConanFile):
         tc.generate()
         deps = CMakeDeps(self)
         deps.set_property("fmt", "cmake_additional_variables_prefixes", ["FMT"])
+        # upstream expects the fmt::fmt-header-only target, even if fmt is not built as header-only
+        deps.set_property("fmt", "cmake_target_name", "fmt::fmt-header-only")
         deps.set_property("ffmpeg", "cmake_additional_variables_prefixes", ["FFMPEG"])
         deps.set_property("ffmpeg", "cmake_file_name", "FFmpeg")
         deps.set_property("libheif", "cmake_additional_variables_prefixes", ["LIBHEIF"])
@@ -308,7 +310,7 @@ class OpenImageIOConan(ConanFile):
         # OpenImageIO::OpenImageIO_Util
         open_image_io_util = self._add_component("OpenImageIO_Util")
         open_image_io_util.libs = ["OpenImageIO_Util"]
-        boost_deps = ["boost::filesystem", "boost::thread", "boost::system", "boost::regex"]
+        boost_deps = ["boost::filesystem", "boost::thread", "boost::headers", "boost::regex"]
         open_image_io_util.requires = [
             *(boost_deps if Version(self.version) < "3.0" else []),
             "imath::imath",
