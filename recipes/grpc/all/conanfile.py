@@ -103,7 +103,13 @@ class GrpcConan(ConanFile):
         # transitive_headers=True because grpc headers include abseil headers
         # transitive_libs=True because generated code (grpc_cpp_plugin) require symbols from abseil
         grpc_version = Version(self.version)
-        if grpc_version > "1.69.0":
+        if grpc_version >= "1.86.0":
+            # protobuf < 6.30.1 caps abseil at 20250127.0, which is too old for grpc >= 1.86.0
+            self.requires("protobuf/[>=6.30.1 <8]", transitive_headers=True)
+            # absl::Mutex::lock()/unlock()/try_lock() are only available since abseil 20250814.0
+            self.requires("abseil/[>=20250814.0]", transitive_headers=True, transitive_libs=True)
+            self.requires("re2/[>=20251105]")
+        elif grpc_version > "1.69.0":
             self.requires("protobuf/[>=5.27.0 <7]", transitive_headers=True)
             self.requires("abseil/[*]", transitive_headers=True, transitive_libs=True)
             self.requires("re2/[>=20251105]")
@@ -124,7 +130,10 @@ class GrpcConan(ConanFile):
             else:
                 self.requires("libsystemd/255")
         if self.options.get_safe("otel_plugin"):
-            self.requires("opentelemetry-cpp/1.14.2")
+            if Version(self.version) >= "1.86.0":
+                self.requires("opentelemetry-cpp/1.26.0")
+            else:
+                self.requires("opentelemetry-cpp/1.14.2")
 
     def package_id(self):
         del self.info.options.secure
