@@ -1,0 +1,4 @@
+sources:
+  "5.17.0":
+    url: "https://github.com/aws/aws-lc/archive/refs/tags/v5.17.0.tar.gz"
+    sha256: "c3b70500ed9e693ee9174bf5eb6a0c56210ceed7389dd4b72d0ad1a707836ff5"
