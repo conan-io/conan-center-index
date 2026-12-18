@@ -1,23 +1,26 @@
 sources:
-  "2026.3.1":
+  "2026.5.1":
     "openvino":
-      url: "https://github.com/openvinotoolkit/openvino/archive/refs/tags/2026.3.1.tar.gz"
-      sha256: "06128c315f2d81a6d9d390e4e505748eb32f58bc8e717e32143d228546668505"
+      url: "https://github.com/openvinotoolkit/openvino/archive/refs/tags/2026.5.1.tar.gz"
+      sha256: "0321ace1d8a8e91b1e018cdf8df99ba142cca33ec1d36cddeb7236c081c50878"
     "arm_compute":
-      url: "https://github.com/ARM-software/ComputeLibrary/archive/refs/tags/v53.1.0.tar.gz"
-      sha256: "9aa17bfbda0ab68904cdb005fc724498d630b64fdaadb4a50e4d7eee67680a76"
+      url: "https://github.com/ARM-software/ComputeLibrary/archive/refs/tags/v53.3.1.tar.gz"
+      sha256: "50c914c42406e1365169a37be475562baf28da47c45241a5f7c655c4c2640ada"
     "arm_kleidiai":
       url: "https://github.com/ARM-software/kleidiai/archive/refs/tags/v1.26.0.tar.gz"
       sha256: "c4ed713df2e5ebb412bab98fec9ec5ee001c52e8cfdcc6b091e5e1de9c750588"
     "onednn_cpu":
-      url: "https://github.com/openvinotoolkit/oneDNN/archive/f82d833de6f13fac4bb1926d521ca8fec4f4ae01.tar.gz"
-      sha256: "119c80210ceec0ea2b2b1908b862ed9c3b4366e65d4e0bdea82142f14b7f6712"
+      url: "https://github.com/openvinotoolkit/oneDNN/archive/12bc410b707814ea1e9082094cb2e930c9e6c319.tar.gz"
+      sha256: "461bd8b66e4f2bc1e9863a602607825a6b73828acfbfb167906650f805e914ab"
     "mlas":
       url: "https://github.com/openvinotoolkit/mlas/archive/d1bc25ec4660cddd87804fcf03b2411b5dfb2e94.tar.gz"
       sha256: "0a44fbfd4b13e8609d66ddac4b11a27c90c1074cde5244c91ad197901666004c"
     "onednn_gpu":
-      url: "https://github.com/oneapi-src/oneDNN/archive/refs/tags/v3.13.tar.gz"
-      sha256: "f90a34cc3f1a5af511570d72f4437205efdf97e1d28c576418daa7ef1a34daaa"
+      url: "https://github.com/oneapi-src/oneDNN/archive/refs/tags/v3.15-pc.tar.gz"
+      sha256: "7be6dd0e3c1d7f49e58257be28a1771460d5285377bc5d3151096a28b10722f0"
+    "tern_ocl":
+      url: "https://github.com/libxsmm/TernOCL/archive/43ce83e1cdec77ecf83bf5680b1d4393d1b1e7e6.tar.gz"
+      sha256: "3788438366201dfa83e9b5a3c574fcb2f19a4f7b7fc46930a522a402f1d560b8"
 patches:
-  "2026.3.1":
-    - patch_file: "patches/2026.3.1-fix-deps.patch"
+  "2026.5.1":
+    - patch_file: "patches/2026.5.1-fix-deps.patch"
