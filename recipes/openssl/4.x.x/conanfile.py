@@ -98,6 +98,9 @@ class OpenSSLConan(ConanFile):
                 else "VC-CLANG-WIN64-CLANGASM-ARM" if self.settings.compiler == "clang" and self._msvc_abi
                 else "VC-WIN64-CLANGASM-ARM"
             ),
+            # No upstream ARM64EC target (openssl/openssl#16482): build the armv8 target with
+            # no-asm. Not VC-WIN64-ARM: it is a OneCore target (onecore.lib, no kernel32).
+            ("Windows", "arm64ec"): "VC-WIN64-CLANGASM-ARM",
         }
         key = (str(self.settings.os), str(self.settings.arch))
         if key not in targets:
@@ -114,7 +117,12 @@ class OpenSSLConan(ConanFile):
             tc.extra_cflags.append("-nologo")
         if is_apple_os(self) and self.options.shared:
             tc.extra_ldflags.append("-headerpad_max_install_names")
-        tc.generate()
+        if self._msvc_abi:
+            # LDFLAGS from the environment replaces OpenSSL's default "/nologo /debug"; keep /debug,
+            # otherwise no .pdb files are produced and "install_programs" fails copying them
+            tc.extra_ldflags.extend(["/nologo", "/debug"])
+        env = tc.environment()
+        tc.generate(env)
 
     @property
     def _configure_args(self):
@@ -131,6 +139,10 @@ class OpenSSLConan(ConanFile):
             "no-unit-test",
             "no-tests",
         ]
+
+        if self.settings.arch == "arm64ec":
+            # OpenSSL's AArch64 assembly uses registers reserved by the ARM64EC ABI
+            args.append("no-asm")
 
         if self.settings.os != "Windows":
             args.append("-fPIC" if self.options.get_safe("fPIC", True) else "no-pic")
