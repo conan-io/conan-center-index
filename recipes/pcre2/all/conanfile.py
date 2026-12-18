@@ -124,8 +124,8 @@ class PCRE2Conan(ConanFile):
             #  a custom FindPackageHandleStandardArgs.cmake which can break conan generators
             replace_in_file(self, cmakelists, "LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake)", "")
 
-        # pcre2-config does not correctly include '-static' in static library names
-        if is_msvc(self):
+        # In versions older than 10.50, pcre2-config does not correctly include '-static' in static library names
+        if Version(self.version) < "10.50" and is_msvc(self):
             replace = None
             if Version(self.version) >= "10.43":
                 replace = "configure_file(pcre2-config.in"

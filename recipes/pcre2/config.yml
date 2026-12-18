@@ -1,4 +1,6 @@
 versions:
+  "10.50":
+    folder: all
   "10.49":
     folder: all
   "10.48":
