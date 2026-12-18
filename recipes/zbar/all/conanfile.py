@@ -1,11 +1,11 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os, fix_apple_shared_install_name
-from conan.tools.build import cross_building
-from conan.tools.env import VirtualBuildEnv, VirtualRunEnv
+from conan.tools.env import VirtualBuildEnv
 from conan.tools.files import get, copy, rmdir, rm
-from conan.tools.gnu import Autotools, AutotoolsToolchain, AutotoolsDeps, PkgConfigDeps
+from conan.tools.gnu import PkgConfigDeps
 from conan.tools.layout import basic_layout
+from conan.tools.meson import Meson, MesonToolchain
 import os
 
 required_conan_version = ">=1.53.0"
@@ -79,16 +79,11 @@ class ZbarConan(ConanFile):
             raise ConanInvalidConfiguration("Zbar can't be built static on macOS")
         if self.options.with_xv:            #TODO add when available
             self.output.warning("There is no Xvideo package available on Conan (yet). This recipe will use the one present on the system (if available).")
-        if cross_building(self):
-            raise ConanInvalidConfiguration(f"{self.ref} can't be built on cross building environment currently because autopoint(part of gettext) doesn't execute correctly.")
 
     def build_requirements(self):
-        self.tool_requires("gnu-config/cci.20210814")
+        self.tool_requires("meson/[>=1.2.3 <2]")
         if not self.conf.get("tools.gnu:pkg_config", check_type=str):
             self.tool_requires("pkgconf/2.0.3")
-
-        self.tool_requires("gettext/[>=0.21 <1]")
-        self.tool_requires("libtool/2.4.7")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -96,52 +91,42 @@ class ZbarConan(ConanFile):
     def generate(self):
         env = VirtualBuildEnv(self)
         env.generate()
-        if not cross_building(self):
-            env = VirtualRunEnv(self)
-            env.generate(scope="build")
 
-        yes_no = lambda v: "yes" if v else "no"
-        tc = AutotoolsToolchain(self)
-        tc.configure_args.extend([
-            f"--enable-video={yes_no(self.options.with_video)}",
-            f"--with-imagemagick={yes_no(self.options.with_imagemagick)}",
-            f"--with-gtk={yes_no(self.options.with_gtk)}",
-            f"--with-qt={yes_no(self.options.with_qt)}",
-            f"--with-python={yes_no(self.options.with_python_bindings)}",
-            f"--with-x={yes_no(self.options.with_x)}",
-            f"--with-xshm={yes_no(self.options.with_xshm)}",
-            f"--with-xv={yes_no(self.options.with_xv)}",
-            f"--with-jpeg={yes_no(self.options.with_jpeg)}",
-            f"--enable-pthread={yes_no(self.options.enable_pthread)}",
-        ])
-        env = tc.environment()
-        if self.settings.os == "Macos" and self.settings.arch == "armv8":
-            # ./libtool: eval: line 961: syntax error near unexpected token `|'
-            env.define("NM", "nm")
-        tc.generate(env)
-
-        AutotoolsDeps(self).generate()
+        feature = lambda v: "enabled" if v else "disabled"
+        tc = MesonToolchain(self)
+        tc.project_options.update({
+            "library_type": "shared" if self.options.shared else "static",
+            "doc": False,
+            "build_tests": False,
+            "gir": False,
+            "nls": "disabled",
+            "dbus": "disabled",
+            "java": "disabled",
+            "npapi": "disabled",
+            "graphicsmagick": "disabled",
+            "video": bool(self.options.with_video),
+            "imagemagick": feature(self.options.with_imagemagick),
+            "jpeg": feature(self.options.with_jpeg),
+            "gtk": "gtk3" if self.options.with_gtk else "no",
+            "qt": bool(self.options.with_qt),
+            "python": "auto" if self.options.with_python_bindings else "no",
+            "x11": feature(self.options.with_x),
+            "xshm": feature(self.options.with_xshm),
+            "xv": feature(self.options.with_xv),
+            "pthread": bool(self.options.enable_pthread),
+        })
+        tc.generate()
         PkgConfigDeps(self).generate()
 
     def build(self):
-        for gnu_config in [
-            self.conf.get("user.gnu-config:config_guess", check_type=str),
-            self.conf.get("user.gnu-config:config_sub", check_type=str),
-        ]:
-            if gnu_config:
-                copy(self, os.path.basename(gnu_config),
-                           src=os.path.dirname(gnu_config),
-                           dst=os.path.join(self.source_folder, "config"))
-
-        autotools = Autotools(self)
-        autotools.autoreconf()
-        autotools.configure()
-        autotools.make()
+        meson = Meson(self)
+        meson.configure()
+        meson.build()
 
     def package(self):
         copy(self, "LICENSE*", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
-        autotools = Autotools(self)
-        autotools.install()
+        meson = Meson(self)
+        meson.install()
         rmdir(self, os.path.join(self.package_folder, "share"))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
         rm(self, "*.la", os.path.join(self.package_folder, "lib"))
