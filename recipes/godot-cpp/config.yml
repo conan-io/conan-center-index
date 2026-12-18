@@ -1,4 +1,6 @@
 versions:
+  "10.0.1":
+    folder: 10.x
   "10.0.0":
     folder: 10.x
   "3.5.1":

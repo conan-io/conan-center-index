@@ -22,27 +22,37 @@ class GodotCppConan(ConanFile):
 
     options = {
         "fPIC": [True, False],
-        "api_version": ["4.3", "4.4", "4.5", "4.6", "4.7"],
+        "api_version": ["ANY"],
         "target": ["template_debug", "template_release", "editor"],
     }
     default_options = {
         "fPIC": True,
-        "api_version": "4.7",
+        "api_version": None,
         "target": "template_debug",
     }
-    implements = ["auto_shared_fpic"]
 
     def export_sources(self):
         export_conandata_patches(self)
+
+    def config_options(self):
+        if self.settings.os == "Windows":
+            del self.options.fPIC
+        self.options.api_version = self.conan_data["api_versions"][self.version][-1]
 
     def layout(self):
         cmake_layout(self, src_folder="src")
 
     def validate(self):
         if self.settings.os not in ("Windows", "Linux", "Macos", "iOS", "Android", "Emscripten"):
-            raise ConanInvalidConfiguration("Does not support {self.settings.os}")
+            raise ConanInvalidConfiguration(f"Does not support {self.settings.os}")
         if self.settings.os == "Emscripten" and self.settings.arch != "wasm":
             raise ConanInvalidConfiguration("On Emscripten requires arch=wasm")
+        supported_apis = self.conan_data["api_versions"][self.version]
+        if str(self.options.api_version) not in supported_apis:
+            raise ConanInvalidConfiguration(
+                f"{self.ref} does not support api_version={self.options.api_version}. "
+                f"Supported versions: {', '.join(supported_apis)}"
+            )
 
         check_min_cppstd(self, 17)
 
@@ -52,7 +62,7 @@ class GodotCppConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.cache_variables["GODOTCPP_API_VERSION"] = self.options.api_version
+        tc.cache_variables["GODOTCPP_API_VERSION"] = str(self.options.api_version)
         tc.cache_variables["GODOTCPP_TARGET"] = self.options.target
         if is_msvc(self):
             tc.cache_variables["GODOTCPP_USE_STATIC_CPP"] = is_msvc_static_runtime(self)
