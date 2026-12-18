@@ -1,0 +1,20 @@
+Subject: [PATCH] Select the TRE POSIX header when configured
+
+Native MSVC has no system regex.h. Select TRE via the build configuration;
+other builds retain their existing POSIX regex backend.
+
+diff --git a/src/file.h b/src/file.h
+--- a/src/file.h
++++ b/src/file.h
+@@ -79,7 +79,11 @@
+ #include <stdio.h>	/* Include that here, to make sure __P gets defined */
+ #include <errno.h>
+ #include <fcntl.h>	/* For open and flags */
++#ifdef HAVE_TRE_REGEX_H
++#include <tre/regex.h>
++#else
+ #include <regex.h>
++#endif
+ #include <time.h>
+ #include <sys/types.h>
+ #ifndef WIN32

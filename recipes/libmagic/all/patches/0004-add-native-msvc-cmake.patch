@@ -1,0 +1,190 @@
+Subject: [PATCH] Add an optional native Windows CMake build
+
+Configure the release's msvc directory with CMake. Use the upstream
+Automake manifests for source selection and magic fragments. Build the
+matching database with a native file compiler, including in a cross build.
+The Windows feature configuration and unistd adapter are private headers.
+
+diff --git a/msvc/CMakeLists.txt b/msvc/CMakeLists.txt
+new file mode 100644
+--- /dev/null
++++ b/msvc/CMakeLists.txt
+@@ -0,0 +1,85 @@
++cmake_minimum_required(VERSION 3.20)
++get_filename_component(file_root "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
++file(STRINGS "${file_root}/configure.ac" init REGEX "^AC_INIT\\(" LIMIT_COUNT 1)
++string(REGEX MATCH "[0-9]+\\.[0-9]+" FILE_VERSION "${init}")
++project(file VERSION "${FILE_VERSION}" LANGUAGES C)
++if(NOT WIN32 OR NOT MSVC)
++    message(FATAL_ERROR "Use the upstream configure script for this toolchain")
++endif()
++include(GNUInstallDirs)
++find_package(tre CONFIG REQUIRED)
++find_package(dirent CONFIG REQUIRED)
++
++# These Automake variables contain literal lists continued with backslashes.
++# Read the release manifests so both builds use the same sources and rules.
++function(read_make_list output manifest name)
++    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${manifest}")
++    file(READ "${manifest}" contents)
++    string(REPLACE "\r\n" "\n" contents "${contents}")
++    string(REPLACE "\\\n" " " contents "${contents}")
++    string(REGEX MATCH "(^|\n)${name}[ \t]*=[ \t]*([^\n]+)" assignment "${contents}")
++    if(NOT assignment)
++        message(FATAL_ERROR "Missing ${name} in ${manifest}")
++    endif()
++    separate_arguments(items UNIX_COMMAND "${CMAKE_MATCH_2}")
++    set(${output} "${items}" PARENT_SCOPE)
++endfunction()
++
++set(src "${file_root}/src")
++set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${file_root}/configure.ac" "${src}/magic.h.in")
++configure_file(config.h.in config.h @ONLY)
++file(READ "${src}/magic.h.in" public_header)
++string(REPLACE "." "" magic_version "${PROJECT_VERSION}")
++string(REPLACE "X.YY" "${magic_version}" public_header "${public_header}")
++file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/magic.h" CONTENT "${public_header}")
++
++read_make_list(core "${src}/Makefile.am" libmagic_la_SOURCES)
++read_make_list(cli "${src}/Makefile.am" file_SOURCES)
++# Upstream fallback implementations for functions absent from the UCRT.
++list(APPEND core asprintf.c asctime_r.c ctime_r.c dprintf.c fmtcheck.c getline.c
++    gmtime_r.c localtime_r.c pread.c strcasestr.c strlcat.c strlcpy.c vasprintf.c)
++list(APPEND cli getopt_long.c)
++list(TRANSFORM core PREPEND "${src}/")
++list(TRANSFORM cli PREPEND "${src}/")
++add_library(magic ${core})
++set_target_properties(magic PROPERTIES WINDOWS_EXPORT_ALL_SYMBOLS ON)
++if(NOT BUILD_SHARED_LIBS)
++    target_compile_definitions(magic PRIVATE BUILD_AS_WINDOWS_STATIC_LIBARAY) # Upstream spelling
++endif()
++target_link_libraries(magic PRIVATE tre::tre dirent::dirent shlwapi)
++add_executable(file_cli ${cli})
++set_target_properties(file_cli PROPERTIES OUTPUT_NAME file)
++target_link_libraries(file_cli PRIVATE magic tre::tre)
++foreach(target IN ITEMS magic file_cli)
++    set_target_properties(${target} PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON)
++    target_compile_definitions(${target} PRIVATE HAVE_CONFIG_H _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS)
++    target_include_directories(${target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}" "${CMAKE_CURRENT_SOURCE_DIR}" "${src}")
++endforeach()
++
++read_make_list(rules "${file_root}/magic/Makefile.am" MAGIC_FRAGMENTS)
++string(REPLACE "$(MAGIC_DIR)" "${file_root}/magic" rules "${rules}")
++string(REPLACE "$(MAGIC_FRAGMENT_DIR)" "${file_root}/magic/Magdir" rules "${rules}")
++configure_file(CompileMagic.cmake.in CompileMagic.cmake @ONLY)
++
++set(FILE_COMPILE "" CACHE FILEPATH "Same-version file executable for the build machine when cross-compiling")
++if(FILE_COMPILE)
++    set(compiler "${FILE_COMPILE}")
++    set(compiler_dependency "${FILE_COMPILE}")
++elseif(CMAKE_CROSSCOMPILING)
++    message(FATAL_ERROR "Set FILE_COMPILE to file ${PROJECT_VERSION} for the build machine")
++else()
++    set(compiler "$<TARGET_FILE:file_cli>")
++    set(compiler_dependency file_cli)
++endif()
++set(db_dir "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/database")
++add_custom_command(OUTPUT "${db_dir}/magic.mgc"
++    COMMAND "${CMAKE_COMMAND}" "-Dcompiler=${compiler}" "-Doutput_dir=${db_dir}"
++            -P "${CMAKE_CURRENT_BINARY_DIR}/CompileMagic.cmake"
++    DEPENDS ${compiler_dependency} "${CMAKE_CURRENT_BINARY_DIR}/CompileMagic.cmake" ${rules}
++    VERBATIM)
++add_custom_target(magic_database ALL DEPENDS "${db_dir}/magic.mgc")
++
++set(FILE_MAGIC_INSTALL_DIR "${CMAKE_INSTALL_DATADIR}/misc" CACHE STRING "Install directory for magic.mgc")
++install(TARGETS magic file_cli RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}" ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}")
++install(FILES "${CMAKE_CURRENT_BINARY_DIR}/magic.h" DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}")
++install(FILES "${db_dir}/magic.mgc" DESTINATION "${FILE_MAGIC_INSTALL_DIR}")
+diff --git a/msvc/CompileMagic.cmake.in b/msvc/CompileMagic.cmake.in
+new file mode 100644
+--- /dev/null
++++ b/msvc/CompileMagic.cmake.in
+@@ -0,0 +1,16 @@
++execute_process(COMMAND "${compiler}" --version OUTPUT_VARIABLE banner COMMAND_ERROR_IS_FATAL ANY)
++string(REGEX MATCH "^[^\r\n]*" first_line "${banner}")
++string(REGEX REPLACE "^.*-" "" compiler_version "${first_line}")
++if(NOT compiler_version STREQUAL "@PROJECT_VERSION@")
++    message(FATAL_ERROR "Expected file @PROJECT_VERSION@ for the database, got '${first_line}'")
++endif()
++set(fragments [==[@rules@]==])
++# Staging by manifest avoids picking up deleted rules on an incremental build.
++string(SHA256 hash "${fragments}")
++string(SUBSTRING "${hash}" 0 16 key)
++set(work "${output_dir}/input-${key}")
++file(MAKE_DIRECTORY "${work}/magic")
++file(COPY ${fragments} DESTINATION "${work}/magic")
++# file records rule paths in the database. Match the relative names used by Automake.
++execute_process(COMMAND "${compiler}" -C -m magic WORKING_DIRECTORY "${work}" COMMAND_ERROR_IS_FATAL ANY)
++file(RENAME "${work}/magic.mgc" "${output_dir}/magic.mgc")
+diff --git a/msvc/config.h.in b/msvc/config.h.in
+new file mode 100644
+--- /dev/null
++++ b/msvc/config.h.in
+@@ -0,0 +1,45 @@
++/* Native MSVC/UCRT configuration. Optional external decompressors require fork. */
++#pragma once
++
++#include <BaseTsd.h>
++#include <sys/stat.h>
++#include <sys/types.h>
++
++#ifndef _SSIZE_T_DEFINED
++typedef SSIZE_T ssize_t;
++#define _SSIZE_T_DEFINED
++#endif
++typedef unsigned short mode_t;
++
++#define VERSION "@FILE_VERSION@"
++#define PACKAGE_VERSION VERSION
++#define BUILTIN_ELF 1
++#define ELFCORE 1
++#define HAVE_FCNTL_H 1
++#define HAVE_INTPTR_T 1
++#define HAVE_INTTYPES_H 1
++#define HAVE_LIMITS_H 1
++#define HAVE_MBRTOWC 1
++#define HAVE_MBSTATE_T 1
++#define HAVE_STDINT_H 1
++#define HAVE_STDIO_H 1
++#define HAVE_STDLIB_H 1
++#define HAVE_STRING_H 1
++#define HAVE_STRTOF 1
++#define HAVE_STRUCT_STAT_ST_RDEV 1
++#define HAVE_SYS_STAT_H 1
++#define HAVE_SYS_TYPES_H 1
++#define HAVE_SYS_UTIME_H 1
++#define HAVE_TM_ISDST 1
++#define HAVE_UINTPTR_T 1
++#define HAVE_TRE_REGEX_H 1
++#define HAVE_UNISTD_H 1
++#define HAVE_UTIME 1
++#define HAVE_WCHAR_H 1
++#define HAVE_WCTYPE_H 1
++#define STDC_HEADERS 1
++#define S_IFBLK 0060000
++#define S_IFIFO _S_IFIFO
++#define S_ISREG(m) (((m) & _S_IFMT) == _S_IFREG)
++#define S_ISDIR(m) (((m) & _S_IFMT) == _S_IFDIR)
++#define S_ISFIFO(m) (((m) & _S_IFMT) == _S_IFIFO)
+diff --git a/msvc/unistd.h b/msvc/unistd.h
+new file mode 100644
+--- /dev/null
++++ b/msvc/unistd.h
+@@ -0,0 +1,17 @@
++/* Private compatibility header for the POSIX spellings used by file(1). */
++#pragma once
++
++#include <io.h>
++#include <process.h>
++#include <fcntl.h>
++
++#define R_OK 4
++#define W_OK 2
++#define F_OK 0
++#define STDIN_FILENO 0
++#define STDOUT_FILENO 1
++#define STDERR_FILENO 2
++#define pipe(fds) _pipe(fds, 4096, _O_BINARY | _O_NOINHERIT)
++
++extern char *optarg;
++extern int optind;
