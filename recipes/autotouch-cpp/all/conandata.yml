@@ -1,0 +1,4 @@
+sources:
+  "0.1.0":
+    url: "https://github.com/Autotouch-AI/autotouch-cpp/archive/refs/tags/v0.1.0.tar.gz"
+    sha256: "37dda093902037968f2a6a5dfad957dacd1a1bd42e0e953c032e9db380192dce"
