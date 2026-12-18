@@ -211,30 +211,31 @@ class OpenSSLConan(ConanFile):
     def _asm_target(self):
         if self.settings.os in ("Android", "iOS", "watchOS", "tvOS"):
             return {
-                "x86": "x86_asm" if self.settings.os == "Android" else None,
-                "x86_64": "x86_64_asm" if self.settings.os == "Android" else None,
-                "armv5el": "armv4_asm",
-                "armv5hf": "armv4_asm",
-                "armv6": "armv4_asm",
-                "armv7": "armv4_asm",
-                "armv7hf": "armv4_asm",
-                "armv7s": "armv4_asm",
-                "armv7k": "armv4_asm",
-                "armv8": "aarch64_asm",
-                "armv8_32": "aarch64_asm",
-                "armv8.3": "aarch64_asm",
-                "mips": "mips32_asm",
-                "mips64": "mips64_asm",
-                "sparc": "sparcv8_asm",
-                "sparcv9": "sparcv9_asm",
-                "ia64": "ia64_asm",
-                "ppc32be": "ppc32_asm",
-                "ppc32": "ppc32_asm",
-                "ppc64le": "ppc64_asm",
-                "ppc64": "ppc64_asm",
-                "s390": "s390x_asm",
-                "s390x": "s390x_asm"
-            }.get(str(self.settings.os), None)
+                "x86": "x86" if self.settings.os == "Android" else None,
+                "x86_64": "x86_64" if self.settings.os == "Android" else None,
+                "armv5el": "armv4",
+                "armv5hf": "armv4",
+                "armv6": "armv4",
+                "armv7": "armv4",
+                "armv7hf": "armv4",
+                "armv7s": "armv4",
+                "armv7k": "armv4",
+                "armv8": "aarch64",
+                "armv8_32": "aarch64",
+                "armv8.3": "aarch64",
+                "mips": "mips32",
+                "mips64": "mips64",
+                "sparc": "sparcv8",
+                "sparcv9": "sparcv9",
+                "ia64": "ia64",
+                "ppc32be": "ppc32",
+                "ppc32": "ppc32",
+                "ppc64le": "ppc64",
+                "ppc64": "ppc64",
+                "s390": "s390x",
+                "s390x": "s390x"
+            }.get(str(self.settings.arch), None)
+        return None
 
     @property
     def _targets(self):
@@ -467,6 +468,8 @@ class OpenSSLConan(ConanFile):
                     {shared_target}
                     {shared_cflag}
                     {shared_extension}
+                    {bn_ops}
+                    {asm_arch}
                     {perlasm_scheme}
                 }},
             );
@@ -476,14 +479,17 @@ class OpenSSLConan(ConanFile):
         if self._perlasm_scheme:
             perlasm_scheme = f'perlasm_scheme => "{self._perlasm_scheme}",'
 
+        asm_arch = f'asm_arch => "{self._asm_target}",' if self._asm_target else ""
+
+        bn_ops = ""
+        if self._ancestor_target == "iphoneos-cross" and self._asm_target == "aarch64":
+            bn_ops = 'bn_ops => "SIXTY_FOUR_BIT RC4_CHAR",' if self.settings.arch == "armv8_32" else 'bn_ops => "SIXTY_FOUR_BIT_LONG RC4_CHAR",'
+
         defines = '", "'.join(defines)
         defines = 'defines => add("%s"),' % defines if defines else ""
         targets = "my %targets"
 
-        if self._asm_target:
-            ancestor = f'[ "{self._ancestor_target}", asm("{self._asm_target}") ]'
-        else:
-            ancestor = f'[ "{self._ancestor_target}" ]'
+        ancestor = f'[ "{self._ancestor_target}" ]'
         shared_cflag = ""
         shared_extension = ""
         shared_target = ""
@@ -505,6 +511,8 @@ class OpenSSLConan(ConanFile):
             cflags=" ".join(cflags),
             cxxflags=" ".join(cxxflags),
             defines=defines,
+            bn_ops=bn_ops,
+            asm_arch=asm_arch,
             perlasm_scheme=perlasm_scheme,
             shared_target=shared_target,
             shared_extension=shared_extension,
