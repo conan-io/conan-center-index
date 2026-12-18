@@ -89,7 +89,7 @@ class sqlite3mc(ConanFile):
         "enable_preupdate_hook": False,
         "enable_session": False,
         "shell_is_utf8": True,
-        "enable_fileio": True,
+        "enable_fileio": False,
         "enable_regexp": True,
         "enable_series": True,
         "enable_sha3": True,
