@@ -1,0 +1,10 @@
+diff --git a/source/stubdata/stubdata.cpp b/source/stubdata/stubdata.cpp
+index 0fa2b170ebc3..4683cf48896a 100644
+--- a/source/stubdata/stubdata.cpp
++++ b/source/stubdata/stubdata.cpp
+@@ -22 +22,5 @@
++// The data-only stub links without the standard libraries. Hide the C++ APIs
++// so udata.h does not pull in <memory> and introduce runtime references.
++#undef U_SHOW_CPLUSPLUS_API
++#define U_SHOW_CPLUSPLUS_API 0
+ #include "stubdata.h"
