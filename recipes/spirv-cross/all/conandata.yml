@@ -1,4 +1,7 @@
 sources:
+  "1.4.363.0":
+    url: "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+    sha256: "f708982e88b763ef5b0394ed468fc2c3628f68cdab89f2e7a946cd628c04e721"
   "1.4.357.0":
     url: "https://github.com/KhronosGroup/SPIRV-Cross/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz"
     sha256: "97c910326afdd44d794ce8561326fa675fd1958b27142f03295403044d639639"
