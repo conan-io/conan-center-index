@@ -5,11 +5,10 @@ from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, rmdir, replace_in_file
-from conan.tools.microsoft import is_msvc, is_msvc_static_runtime
+from conan.tools.files import copy, get, rmdir
 from conan.tools.scm import Version
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.1"
 
 
 class LibvaultConan(ConanFile):
@@ -41,7 +40,6 @@ class LibvaultConan(ConanFile):
     @property
     def _compilers_minimum_version(self):
         return {
-            "Visual Studio": "16",
             "msvc": "192",
             "gcc": "8",
             "clang": "7.0",
@@ -62,6 +60,9 @@ class LibvaultConan(ConanFile):
     def requirements(self):
         # public header VaultClient.h includes curl/curl.h and use several functions
         self.requires("libcurl/[>=7.78.0 <9]", transitive_headers=True)
+
+    def build_requirements(self):
+        self.tool_requires("cmake/[>=3.21]")
 
     def validate(self):
         if self.settings.compiler.cppstd:
@@ -86,27 +87,17 @@ class LibvaultConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.variables["ENABLE_TEST"] = False
-        tc.variables["ENABLE_INTEGRATION_TEST"] = False
-        tc.variables["ENABLE_COVERAGE"] = False
-        tc.variables["LINK_CURL"] = True
-        tc.variables["CMAKE_OSX_DEPLOYMENT_TARGET"] = self._mac_os_minimum_required_version
-
-        if is_msvc(self):
-            tc.variables["USE_MSVC_RUNTIME_LIBRARY_DLL"] = not is_msvc_static_runtime(self)
-        tc.cache_variables["CMAKE_POLICY_DEFAULT_CMP0077"] = "NEW"
+        tc.cache_variables["LIBVAULT_BUILD_TESTS"] = False
+        tc.cache_variables["LIBVAULT_BUILD_INTEGRATION_TESTS"] = False
+        tc.cache_variables["LIBVAULT_BUILD_EXAMPLES"] = False
+        tc.cache_variables["LIBVAULT_ENABLE_COVERAGE"] = False
+        tc.cache_variables["LIBVAULT_INSTALL"] = True
+        tc.cache_variables["CMAKE_OSX_DEPLOYMENT_TARGET"] = self._mac_os_minimum_required_version
         tc.generate()
-        tc = CMakeDeps(self)
-        tc.generate()
-
-    def _patch_sources(self):
-        # INFO: https://github.com/abedra/libvault/pull/123
-        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
-                         "target_link_libraries(vault curl)",
-                         "target_link_libraries(vault CURL::libcurl)")
+        deps = CMakeDeps(self)
+        deps.generate()
 
     def build(self):
-        self._patch_sources()
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
@@ -129,3 +120,8 @@ class LibvaultConan(ConanFile):
         self.cpp_info.set_property("pkg_config_name", "vault")
         self.cpp_info.set_property("cmake_file_name", "libvault")
         self.cpp_info.set_property("cmake_target_name", "libvault::libvault")
+        # The name libvault's own CMake package uses
+        self.cpp_info.set_property("cmake_target_aliases", ["libvault::vault"])
+        if not self.options.shared:
+            # Tells the header not to dllimport on Windows
+            self.cpp_info.defines.append("LIBVAULT_STATIC")
