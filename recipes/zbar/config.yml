@@ -1,3 +1,5 @@
 versions:
   "0.23.92":
     folder: all
+  "0.23.95":
+    folder: meson
