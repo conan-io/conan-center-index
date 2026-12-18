@@ -2,7 +2,8 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd, valid_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, rm, rmdir
+from conan.tools.files import copy, get, replace_in_file, rm, rmdir, save
+from conan.tools.scm import Version
 import os
 
 required_conan_version = ">=2.1"
@@ -54,6 +55,23 @@ class VLinkConan(ConanFile):
         "with_webviz": True,
     }
 
+    @property
+    def _need_argparse(self):
+        return bool(
+            self.options.with_proxy
+            or self.options.with_launcher
+            or self.options.with_cli
+            or self.options.with_webviz
+        )
+
+    @property
+    def _need_bitsery(self):
+        return bool(self.options.with_proxy or self.options.with_launcher)
+
+    @property
+    def _need_exprtk(self):
+        return bool(self.options.with_exprtk and (self.options.with_cli or self.options.with_webviz))
+
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
@@ -71,6 +89,11 @@ class VLinkConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
+        self.requires("nlohmann_json/3.12.0")
+        self.requires("tsl-robin-map/1.4.0")
+        self.requires("mcap/2.2.0")
+        if self.options.with_simd:
+            self.requires("xsimd/14.3.0")
         if self.options.with_security:
             self.requires("openssl/[>=1.1 <4]")
         if self.options.with_sqlite:
@@ -84,9 +107,19 @@ class VLinkConan(ConanFile):
             self.requires("cyclonedds/11.0.1")
         if self.options.with_shm:
             self.requires("iceoryx/2.0.8")
+        if self._need_bitsery:
+            self.requires("bitsery/5.2.5")
+        if self._need_argparse:
+            self.requires("argparse/3.2")
+        if self.options.with_launcher:
+            self.requires("tomlplusplus/3.4.0")
         if self.options.with_cli or self.options.with_webviz:
             self.requires("protobuf/3.21.12")
             self.requires("flatbuffers/25.12.19")
+        if self._need_exprtk:
+            self.requires("exprtk/0.0.3")
+        if self.options.with_webviz:
+            self.requires("asio/1.29.0")
 
     def build_requirements(self):
         if self.options.with_webviz:
@@ -113,6 +146,92 @@ class VLinkConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+
+    def _replace_bundled_thirdparty(self, name, package, target, extra_cmake=""):
+        thirdparty_dir = os.path.join(self.source_folder, "thirdparty", name)
+        rmdir(self, os.path.join(thirdparty_dir, "include"))
+        wrapper = f"vlink_thirdparty_{name.replace('-', '_')}"
+        content = (
+            f"find_package({package} REQUIRED CONFIG)\n"
+            f"add_library({wrapper} INTERFACE)\n"
+            f"add_library(thirdparty::{name} ALIAS {wrapper})\n"
+            f"target_link_libraries({wrapper} INTERFACE {target})\n"
+            f"{extra_cmake.format(wrapper=wrapper)}"
+        )
+        save(self, os.path.join(thirdparty_dir, "CMakeLists.txt"), content)
+
+    def _remove_bundled_thirdparty(self, name):
+        thirdparty_dir = os.path.join(self.source_folder, "thirdparty", name)
+        rmdir(self, thirdparty_dir)
+        cmakelists = os.path.join(self.source_folder, "CMakeLists.txt")
+        replace_in_file(self, cmakelists, f"add_subdirectory(thirdparty/{name})", "")
+
+    def _patch_sources(self):
+        # Unvendor bundled header-only libraries in favor of ConanCenter packages.
+        # Only thirdparty/lzav is kept because lzav is not yet packaged in ConanCenter.
+        self._remove_bundled_thirdparty("doctest")
+        self._remove_bundled_thirdparty("eigen3")
+
+        self._replace_bundled_thirdparty("json", "nlohmann_json", "nlohmann_json::nlohmann_json")
+        self._replace_bundled_thirdparty("mcap", "mcap", "mcap::mcap")
+        self._replace_bundled_thirdparty("robin-map", "tsl-robin-map", "tsl::robin_map")
+
+        if self.options.with_simd:
+            self._replace_bundled_thirdparty("xsimd", "xsimd", "xsimd")
+        else:
+            self._remove_bundled_thirdparty("xsimd")
+
+        if self._need_argparse:
+            self._replace_bundled_thirdparty("argparse", "argparse", "argparse::argparse")
+        else:
+            self._remove_bundled_thirdparty("argparse")
+
+        if self._need_bitsery:
+            self._replace_bundled_thirdparty("bitsery", "Bitsery", "Bitsery::bitsery")
+        else:
+            self._remove_bundled_thirdparty("bitsery")
+
+        if self.options.with_launcher:
+            self._replace_bundled_thirdparty("tomlplusplus", "tomlplusplus", "tomlplusplus::tomlplusplus")
+        else:
+            self._remove_bundled_thirdparty("tomlplusplus")
+
+        if self._need_exprtk:
+            exprtk_defs = (
+                "target_compile_definitions({wrapper} INTERFACE\n"
+                "  exprtk_disable_comments\n"
+                "  exprtk_disable_rtl_io\n"
+                "  exprtk_disable_rtl_io_file\n"
+                "  exprtk_disable_rtl_vecops\n"
+                "  exprtk_disable_string_capabilities\n"
+                "  exprtk_disable_break_continue\n"
+                "  exprtk_disable_return_statement\n"
+                "  exprtk_disable_caseinsensitivity\n"
+                "  exprtk_disable_superscalar_unroll\n"
+                ")\n"
+            )
+            self._replace_bundled_thirdparty("exprtk", "exprtk", "exprtk::exprtk", exprtk_defs)
+            replace_in_file(
+                self,
+                os.path.join(self.source_folder, "src", "external", "exprtk_api", "exprtk_api.cc"),
+                "#include <exprtk/exprtk.hpp>",
+                "#include <exprtk.hpp>",
+            )
+        else:
+            self._remove_bundled_thirdparty("exprtk")
+
+        if self.options.with_webviz:
+            self._replace_bundled_thirdparty(
+                "asio",
+                "asio",
+                "asio::asio",
+                'target_compile_definitions({wrapper} INTERFACE "ASIO_STANDALONE")\n',
+            )
+            # thirdparty/websocketpp is kept because VLink extends it with
+            # set_max_send_queue_size / set_max_send_buffer_size not present in upstream 0.8.2.
+        else:
+            self._remove_bundled_thirdparty("asio")
+            self._remove_bundled_thirdparty("websocketpp")
 
     def generate(self):
         tc = CMakeToolchain(self)
@@ -143,6 +262,15 @@ class VLinkConan(ConanFile):
         tc.cache_variables["ENABLE_TEST_WARN"] = False
         tc.cache_variables["ENABLE_TEST_SANITIZE"] = False
         tc.cache_variables["ENABLE_TEST_COVERAGE"] = False
+
+        if self.options.with_webviz:
+            flatc_ext = ".exe" if self.settings_build.os == "Windows" else ""
+            flatc_bin = os.path.join(
+                self.dependencies.build["flatbuffers"].package_folder,
+                "bin",
+                f"flatc{flatc_ext}",
+            )
+            tc.cache_variables["VLINK_FLATC_PROGRAM"] = flatc_bin.replace("\\", "/")
 
         cli_enabled = bool(self.options.with_cli)
         for cli_opt in (
@@ -176,18 +304,28 @@ class VLinkConan(ConanFile):
         deps.generate()
 
     def build(self):
+        self._patch_sources()
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
 
     def package(self):
         copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
+        copy(
+            self,
+            "LICENSE",
+            src=os.path.join(self.source_folder, "thirdparty", "lzav"),
+            dst=os.path.join(self.package_folder, "licenses", "lzav"),
+        )
+        if self.options.with_webviz:
+            copy(
+                self,
+                "COPYING",
+                src=os.path.join(self.source_folder, "thirdparty", "websocketpp"),
+                dst=os.path.join(self.package_folder, "licenses", "websocketpp"),
+            )
         cmake = CMake(self)
         cmake.install()
-        installed_licenses = os.path.join(self.package_folder, "etc", "vlink", "licenses")
-        if os.path.isdir(installed_licenses):
-            copy(self, "*", src=installed_licenses, dst=os.path.join(self.package_folder, "licenses"))
-            rmdir(self, os.path.join(self.package_folder, "licenses", "vlink"))
         rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
         rmdir(self, os.path.join(self.package_folder, "share"))
@@ -197,6 +335,7 @@ class VLinkConan(ConanFile):
 
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "vlink")
+        self.cpp_info.set_property("cmake_target_name", "vlink::all_components")
 
         core = self.cpp_info.components["vlink"]
         core.libs = ["vlink"]
@@ -204,6 +343,13 @@ class VLinkConan(ConanFile):
         core.set_property("cmake_target_aliases", ["vlink"])
         if not self.options.shared:
             core.defines.append("VLINK_LIBRARY_STATIC")
+        core.requires = [
+            "nlohmann_json::nlohmann_json",
+            "tsl-robin-map::tsl-robin-map",
+            "mcap::mcap",
+        ]
+        if self.options.with_simd:
+            core.requires.append("xsimd::xsimd")
         if self.options.with_security:
             core.requires.append("openssl::crypto")
         if self.options.with_sqlite:
@@ -214,6 +360,10 @@ class VLinkConan(ConanFile):
             core.system_libs.extend(["pthread", "rt"])
             if self.settings.os == "Linux":
                 core.system_libs.append("dl")
+                if self.settings.compiler == "gcc" and Version(self.settings.compiler.version) < "9":
+                    core.system_libs.append("stdc++fs")
+        elif self.settings.os == "Android":
+            core.system_libs.append("log")
         elif self.settings.os == "Windows":
             core.system_libs.extend(["iphlpapi", "ws2_32"])
 
@@ -271,7 +421,7 @@ class VLinkConan(ConanFile):
         if self.options.with_proxy:
             proxy_api = self.cpp_info.components["proxy_api"]
             proxy_api.libs = ["vlink-proxy_api"]
-            proxy_api.requires = list(transport_components)
+            proxy_api.requires = list(transport_components) + ["bitsery::bitsery"]
             proxy_api.defines = ["VLINK_ENABLE_PROXY"]
             if not self.options.shared:
                 proxy_api.defines.append("VLINK_PROXY_API_LIBRARY_STATIC")
@@ -280,7 +430,7 @@ class VLinkConan(ConanFile):
 
             proxy_server = self.cpp_info.components["proxy_server"]
             proxy_server.libs = ["vlink-proxy_server"]
-            proxy_server.requires = list(transport_components) + ["proxy_api"]
+            proxy_server.requires = list(transport_components) + ["proxy_api", "bitsery::bitsery", "argparse::argparse"]
             proxy_server.defines = ["VLINK_ENABLE_PROXY"]
             if not self.options.shared:
                 proxy_server.defines.append("VLINK_PROXY_SERVER_LIBRARY_STATIC")
@@ -290,7 +440,7 @@ class VLinkConan(ConanFile):
         if self.options.with_launcher:
             launcher_api = self.cpp_info.components["launcher_api"]
             launcher_api.libs = ["vlink-launcher_api"]
-            launcher_api.requires = list(transport_components)
+            launcher_api.requires = list(transport_components) + ["argparse::argparse", "bitsery::bitsery"]
             launcher_api.defines = ["VLINK_ENABLE_LAUNCHER"]
             if not self.options.shared:
                 launcher_api.defines.append("VLINK_LAUNCHER_API_LIBRARY_STATIC")
@@ -299,7 +449,11 @@ class VLinkConan(ConanFile):
 
             launcher_server = self.cpp_info.components["launcher_server"]
             launcher_server.libs = ["vlink-launcher_server"]
-            launcher_server_requires = list(transport_components) + ["launcher_api"]
+            launcher_server_requires = list(transport_components) + [
+                "launcher_api",
+                "bitsery::bitsery",
+                "tomlplusplus::tomlplusplus",
+            ]
             if self.options.with_proxy:
                 launcher_server_requires.append("proxy_server")
             if self.options.with_security:
@@ -315,10 +469,10 @@ class VLinkConan(ConanFile):
             launcher_server.set_property("cmake_target_name", "vlink::launcher_server")
             launcher_server.set_property("cmake_target_aliases", ["vlink-launcher_server", "vlink::launcher"])
 
-        if self.options.with_exprtk and (self.options.with_cli or self.options.with_webviz):
+        if self._need_exprtk:
             exprtk_api = self.cpp_info.components["exprtk_api"]
             exprtk_api.libs = ["vlink-exprtk_api"]
-            exprtk_api.requires = ["vlink"]
+            exprtk_api.requires = ["vlink", "exprtk::exprtk"]
             exprtk_api.defines = ["VLINK_ENABLE_EXPRTK"]
             if not self.options.shared:
                 exprtk_api.defines.append("VLINK_EXPRTK_API_LIBRARY_STATIC")
@@ -329,10 +483,13 @@ class VLinkConan(ConanFile):
             cli = self.cpp_info.components["cli"]
             cli.libs = []
             cli.requires = list(transport_components) + [
+                "argparse::argparse",
                 "protobuf::libprotobuf",
                 "flatbuffers::flatbuffers",
             ]
-            if self.options.with_exprtk:
+            if self.options.with_webviz:
+                cli.requires.append("asio::asio")
+            if self._need_exprtk:
                 cli.requires.append("exprtk_api")
 
         all_comp = self.cpp_info.components["all"]
