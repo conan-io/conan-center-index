@@ -1,0 +1,4 @@
+sources:
+  "9.6.1":
+    url: "https://github.com/lvgl/lvgl/releases/download/v9.6.1/lvgl-v9.6.1-lite.zip"
+    sha256: "c71a380f5cd5f693193de28a97f88d0bd9355253c222f4f51c55e405a60db2ac"
