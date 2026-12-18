@@ -3,13 +3,14 @@ import os
 from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 from conan.tools.files import get, copy, export_conandata_patches, apply_conandata_patches
+from conan.tools.scm import Version
 
 required_conan_version = ">=1.50.0"
 
 
 class ExtracmakemodulesConan(ConanFile):
     name = "extra-cmake-modules"
-    license = ("MIT", "BSD-2-Clause", "BSD-3-Clause")
+    license = ("MIT", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0")
     url = "https://github.com/conan-io/conan-center-index"
     homepage = "https://api.kde.org/ecm/"
     topics = ("cmake", "cmake-modules", "toolchain", "build-settings")
@@ -28,7 +29,10 @@ class ExtracmakemodulesConan(ConanFile):
         self.info.clear()
 
     def build_requirements(self):
-        self.tool_requires("cmake/[>=3.16 <4]")
+        if Version(self.version) >= "6.33.0":
+            self.tool_requires("cmake/[>=3.30 <4]")
+        else:
+            self.tool_requires("cmake/[>=3.16 <4]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -40,6 +44,9 @@ class ExtracmakemodulesConan(ConanFile):
         tc.cache_variables["BUILD_QTHELP_DOCS"] = False
         tc.cache_variables["BUILD_MAN_DOCS"] = False
         tc.cache_variables["BUILD_TESTING"] = False
+
+        if Version(self.version) >= "6.33.0":
+            tc.cache_variables["BUILD_DOC"] = False
 
         if self.package_folder is None:
             share_folder = "res"
