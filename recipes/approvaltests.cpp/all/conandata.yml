@@ -1,4 +1,9 @@
 sources:
+  "10.14.0":
+    - url: https://github.com/approvals/ApprovalTests.cpp/releases/download/v.10.14.0/ApprovalTests.v.10.14.0.hpp
+      sha256: e2b37c3d67e2e668a73ad5202e7c692d269c0b4512a9873c03056c7059e32ca3
+    - url: "https://raw.githubusercontent.com/approvals/ApprovalTests.cpp/v.10.14.0/LICENSE"
+      sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
   "10.13.0":
     - url: https://github.com/approvals/ApprovalTests.cpp/releases/download/v.10.13.0/ApprovalTests.v.10.13.0.hpp
       sha256: c00f6390b81d9924dc646e9d32b61e1e09abda106c13704f714ac349241bb9ff
