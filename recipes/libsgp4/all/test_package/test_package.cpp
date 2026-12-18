@@ -15,11 +15,20 @@
  */
 
 
+#if __has_include(<libsgp4/Tle.h>)
+#include <libsgp4/Tle.h>
+#include <libsgp4/SGP4.h>
+#include <libsgp4/Observer.h>
+#include <libsgp4/CoordGeodetic.h>
+#include <libsgp4/CoordTopocentric.h>
+using namespace libsgp4;
+#else
 #include <SGP4/Tle.h>
 #include <SGP4/SGP4.h>
 #include <SGP4/Observer.h>
 #include <SGP4/CoordGeodetic.h>
 #include <SGP4/CoordTopocentric.h>
+#endif
 
 #include <list>
 #include <string>

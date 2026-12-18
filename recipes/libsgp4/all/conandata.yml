@@ -5,8 +5,15 @@ sources:
   "20191207":
     url: "https://github.com/dnwrnr/sgp4/archive/f5cb54b382a5b4787432ab5b9a1e83de1a224610.tar.gz"
     sha256: "260f3524ead05c191bdf19c2f018376394b4856d2fbcc1ed63bcdd475b81c338"
+  "3.0":
+    url: "https://github.com/dnwrnr/sgp4/archive/refs/tags/v3.0.tar.gz"
+    sha256: "53a1ab9c2ce860af15dd8397cb4a7a1904560d72c7a78c748a34ce2755b0f301"
 patches:
   "1.0":
     - patch_file: "patches/1.0-fix-cmake-files.patch"
   "20191207":
     - patch_file: "patches/20191207-fix-cmake-files.patch"
+  "3.0":
+    - patch_file: "patches/3.0-fix-cmake-files.patch"
+      patch_description: "Only fetch googletest when BUILD_TESTS is on, build a single library honoring BUILD_SHARED_LIBS and skip installing the upstream CMake package files"
+      patch_type: "conan"
