@@ -101,8 +101,7 @@ class VLinkConan(ConanFile):
         if self.options.with_zstd:
             self.requires("zstd/[~1.5]")
         if self.options.with_dds:
-            # vlink/internal/serializer-inl.h includes <fastcdr/Cdr.h> when VLINK_SUPPORT_CDR is defined
-            self.requires("fast-dds/3.4.3", transitive_headers=True, transitive_libs=True)
+            self.requires("fast-dds/3.4.3")
         if self.options.with_ddsc:
             self.requires("cyclonedds/11.0.1")
         if self.options.with_shm:
@@ -233,6 +232,39 @@ class VLinkConan(ConanFile):
             self._remove_bundled_thirdparty("asio")
             self._remove_bundled_thirdparty("websocketpp")
 
+        # Cross-platform build portability fixes:
+        # 1) Apple Clang arm64: __has_builtin(__yield) is true without declaring __yield().
+        replace_in_file(
+            self,
+            os.path.join(self.source_folder, "include", "vlink", "base", "utils.h"),
+            "#if __has_builtin(__yield)",
+            "#if __has_builtin(__yield) && !defined(__APPLE__)",
+        )
+        # 2) MSVC x86 (32-bit): guard 64-bit sizeof(Bytes)==128 check with _M_IX86.
+        replace_in_file(
+            self,
+            os.path.join(self.source_folder, "src", "base", "bytes.cc"),
+            "defined(__i386__)",
+            "defined(__i386__) || defined(_M_IX86)",
+        )
+        # 3) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
+        if self.options.with_webviz:
+            replace_in_file(
+                self,
+                os.path.join(self.source_folder, "viz", "webviz", "foxglove", "CMakeLists.txt"),
+                "target_compile_options(${PROJECT_NAME} PRIVATE /wd4127)",
+                "target_compile_options(${PROJECT_NAME} PRIVATE /wd4127 /bigobj)",
+            )
+        # 4) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
+        #    (iceoryx_posh + iceoryx_posh_roudi duplicate iox::LoggingComponentPosh::C_NAME).
+        if self.options.with_shm and not self.options.shared:
+            replace_in_file(
+                self,
+                os.path.join(self.source_folder, "src", "transports", "shm", "CMakeLists.txt"),
+                'target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--allow-multiple-definition")',
+                'target_link_options(${PROJECT_NAME} PUBLIC "-Wl,--allow-multiple-definition")',
+            )
+
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["CMAKE_INTERPROCEDURAL_OPTIMIZATION"] = False
@@ -289,8 +321,12 @@ class VLinkConan(ConanFile):
 
         tc.cache_variables["SKIP_INTRA"] = not bool(self.options.with_intra)
         tc.cache_variables["SKIP_DDS"] = not bool(self.options.with_dds)
+        if self.options.with_dds:
+            tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_fastrtps"] = True
         tc.cache_variables["SKIP_DDSC"] = not bool(self.options.with_ddsc)
         tc.cache_variables["SKIP_SHM"] = not bool(self.options.with_shm)
+        if self.options.with_shm:
+            tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_iceoryx_posh"] = True
         tc.cache_variables["SKIP_SHM2"] = True
         tc.cache_variables["SKIP_ZENOH"] = True
         tc.cache_variables["SKIP_DDSR"] = True
@@ -382,7 +418,7 @@ class VLinkConan(ConanFile):
             dds = self.cpp_info.components["dds"]
             dds.libs = ["vlink-dds"]
             dds.requires = ["vlink", "fast-dds::fast-dds"]
-            dds.defines = ["VLINK_SUPPORT_DDS", "VLINK_SUPPORT_CDR"]
+            dds.defines = ["VLINK_SUPPORT_DDS"]
             dds.set_property("cmake_target_name", "vlink::dds")
             dds.set_property("cmake_target_aliases", ["vlink-dds"])
             transport_components.append("dds")
@@ -405,6 +441,8 @@ class VLinkConan(ConanFile):
             shm.defines = ["VLINK_SUPPORT_SHM"]
             if self.settings.os == "Windows":
                 shm.system_libs.append("ws2_32")
+            elif not self.options.shared and self.settings.compiler == "gcc":
+                shm.exelinkflags.append("-Wl,--allow-multiple-definition")
             shm.set_property("cmake_target_name", "vlink::shm")
             shm.set_property("cmake_target_aliases", ["vlink-shm"])
             transport_components.append("shm")
