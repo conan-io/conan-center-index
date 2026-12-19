@@ -22,12 +22,12 @@ class GodotCppConan(ConanFile):
 
     options = {
         "fPIC": [True, False],
-        "api_version": ["ANY"],
+        "api_version": ["4.3", "4.4", "4.5", "4.6", "4.7", "4.8"],
         "target": ["template_debug", "template_release", "editor"],
     }
     default_options = {
         "fPIC": True,
-        "api_version": None,
+        "api_version": "4.8",
         "target": "template_debug",
     }
 
@@ -37,7 +37,6 @@ class GodotCppConan(ConanFile):
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
-        self.options.api_version = self.conan_data["api_versions"][self.version][-1]
 
     def layout(self):
         cmake_layout(self, src_folder="src")
@@ -47,12 +46,6 @@ class GodotCppConan(ConanFile):
             raise ConanInvalidConfiguration(f"Does not support {self.settings.os}")
         if self.settings.os == "Emscripten" and self.settings.arch != "wasm":
             raise ConanInvalidConfiguration("On Emscripten requires arch=wasm")
-        supported_apis = self.conan_data["api_versions"][self.version]
-        if str(self.options.api_version) not in supported_apis:
-            raise ConanInvalidConfiguration(
-                f"{self.ref} does not support api_version={self.options.api_version}. "
-                f"Supported versions: {', '.join(supported_apis)}"
-            )
 
         check_min_cppstd(self, 17)
 
