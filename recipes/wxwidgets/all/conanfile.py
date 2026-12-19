@@ -408,7 +408,15 @@ class wxWidgetsConan(ConanFile):
                                "gcc": "gcc",
                                "clang": "clang"}.get(str(self.settings.compiler))
 
-            arch_suffix = "_x64" if self.settings.arch in ["x86_64", "armv8"] else ""
+            if Version(self.version) >= "3.4.0" and is_msvc(self):
+                # wx >= 3.4.0 detects MSVC ARM64 via CMAKE_CXX_COMPILER_ARCHITECTURE_ID
+                arch_suffix = {"x86": "",
+                               "x86_64": "_x64",
+                               "armv8": "_arm64"}.get(str(self.settings.arch), "")
+            else:
+                # wx < 3.4.0 (and non-MSVC compilers) fall back to "x64" for all
+                # 64-bit targets (incl. ARM64)
+                arch_suffix = "_x64" if self.settings.arch in ["x86_64", "armv8"] else ""
             lib_suffix = "_dll" if self.options.shared else "_lib"
             basedir = f"{compiler_prefix}{arch_suffix}{lib_suffix}"
             libdir = os.path.join("lib", basedir)
