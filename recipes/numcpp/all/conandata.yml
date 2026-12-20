@@ -1,4 +1,7 @@
 sources:
+  "2.18.0":
+    url: "https://github.com/dpilger26/NumCpp/archive/Version_2.18.0.tar.gz"
+    sha256: "41af597c563ad1d094a21cb6c8147ff75ce8dc1ee0a9f829c704c0fd2388b180"
   "2.14.0":
     url: "https://github.com/dpilger26/NumCpp/archive/Version_2.14.0.tar.gz"
     sha256: "f7d3a11d12f3209c95c098d0566e6aee072cfc493f1e9376796c91520958686f"
