@@ -2056,7 +2056,7 @@ class BoostConan(ConanFile):
 
             # INFO: b2 links Boost.Charconv with GCC's libquadmath when __float128 is supported (it is exported as public)
             # https://github.com/boostorg/charconv/blob/boost-1.93.0/build/Jamfile#L27
-            if self.settings.compiler == "gcc" and str(self.settings.arch) in ("x86", "x86_64") and not self.options.get_safe("without_charconv", True):
+            if self.settings.compiler == "gcc" and str(self.settings.arch) in ("x86", "x86_64") and "charconv" in self.cpp_info.components:
                 self.cpp_info.components["charconv"].system_libs.append("quadmath")
                 self.cpp_info.components["charconv"].defines.append("BOOST_CHARCONV_HAS_QUADMATH")
 
