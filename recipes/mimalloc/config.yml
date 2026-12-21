@@ -1,10 +1,5 @@
 versions:
-  "3.5.1":
-    folder: all
-  "3.3.2":
+  "3.7.2":
     folder: all
   "2.2.4":
-    folder: all
-  # mold requires 2.1.2
-  "2.1.2":
     folder: all
