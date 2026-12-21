@@ -67,7 +67,7 @@ class ZbarConan(ConanFile):
         if self.options.with_imagemagick:
             self.requires("imagemagick/7.0.11-14")
         if self.options.with_gtk:
-            self.requires("gtk/3.24.51")
+            self.requires("gtk/3.24.52", transitive_headers=True)
         if self.options.with_qt:
             self.requires("qt/5.15.9")
 
