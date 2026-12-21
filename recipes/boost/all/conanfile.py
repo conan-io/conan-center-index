@@ -1312,6 +1312,10 @@ class BoostConan(ConanFile):
             flags.append("boost.locale.iconv=off")
             flags.append("--disable-iconv")
 
+        if Version(self.version) >= "1.93.0":
+            # INFO: Boost.JSON requires Boost.Charconv since 1.93.0, but quadmath is not needed for it
+            flags.append("boost.charconv.quadmath=off")
+
         def add_defines(library):
             for define in self.dependencies[library].cpp_info.aggregated_components().defines:
                 flags.append(f"define={define}")
@@ -2053,12 +2057,6 @@ class BoostConan(ConanFile):
             non_built = all_expected_libraries.difference(all_detected_libraries)
             if non_built:
                 raise ConanException(f"These libraries were expected to be built, but were not built: {non_built}")
-
-            # INFO: b2 links Boost.Charconv with GCC's libquadmath when __float128 is supported (it is exported as public)
-            # https://github.com/boostorg/charconv/blob/boost-1.93.0/build/Jamfile#L27
-            if self.settings.compiler == "gcc" and str(self.settings.arch) in ("x86", "x86_64") and "charconv" in self.cpp_info.components:
-                self.cpp_info.components["charconv"].system_libs.append("quadmath")
-                self.cpp_info.components["charconv"].defines.append("BOOST_CHARCONV_HAS_QUADMATH")
 
             if not self.options.without_stacktrace:
                 if self.settings.os in ("Linux", "FreeBSD"):
