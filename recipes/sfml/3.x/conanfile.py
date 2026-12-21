@@ -85,7 +85,7 @@ class SfmlConan(ConanFile):
             self.requires("vorbis/1.3.7")
             self.requires("flac/1.4.3")
             self.requires("minimp3/cci.20211201")
-            self.requires("miniaudio/0.11.22", transitive_headers=True)
+            self.requires("miniaudio/[>=0.11.22 <0.12]", transitive_headers=True)
 
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.24]")
