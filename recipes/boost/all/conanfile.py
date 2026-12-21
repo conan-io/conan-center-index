@@ -2054,6 +2054,12 @@ class BoostConan(ConanFile):
             if non_built:
                 raise ConanException(f"These libraries were expected to be built, but were not built: {non_built}")
 
+            # INFO: Boost.Charconv links libquadmath when __float128 is supported
+            # https://github.com/boostorg/charconv/blob/boost-1.93.0/build/Jamfile#L27
+            if not self._shared and self.settings.compiler == "gcc" and str(self.settings.arch) in ("x86", "x86_64") and "charconv" in self.cpp_info.components:
+                self.cpp_info.components["charconv"].system_libs.append("quadmath")
+                self.cpp_info.components["charconv"].defines.append("BOOST_CHARCONV_HAS_QUADMATH")
+
             if not self.options.without_stacktrace:
                 if self.settings.os in ("Linux", "FreeBSD"):
                     self.cpp_info.components["stacktrace_basic"].system_libs.append("dl")
