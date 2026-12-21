@@ -1,0 +1,23 @@
+--- a/loader/CMakeLists.txt
++++ b/loader/CMakeLists.txt
+@@ -253,7 +253,19 @@
+         set_target_properties(loader_asm_gen_files PROPERTIES FOLDER ${LOADER_HELPER_FOLDER})
+ 
+         if(SYSTEM_PROCESSOR MATCHES "arm")
+-            list(APPEND OPT_LOADER_SRCS unknown_ext_chain_marmasm.asm)
++            if(CMAKE_GENERATOR MATCHES "Visual Studio")
++                list(APPEND OPT_LOADER_SRCS unknown_ext_chain_marmasm.asm)
++            else()
++                # armasm64 doesn't run the C preprocessor, but the source uses preprocessor directives.
++                # The Visual Studio generators preprocess it with cl first (/P /TC), other generators
++                # (e.g. Ninja) need to do it explicitly.
++                set(MARMASM_PREPROCESSED_SRC ${CMAKE_CURRENT_BINARY_DIR}/unknown_ext_chain_marmasm_preprocessed.asm)
++                add_custom_command(OUTPUT ${MARMASM_PREPROCESSED_SRC}
++                    COMMAND ${CMAKE_C_COMPILER} /nologo /P /TC /Fi${MARMASM_PREPROCESSED_SRC} ${CMAKE_CURRENT_SOURCE_DIR}/unknown_ext_chain_marmasm.asm
++                    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/unknown_ext_chain_marmasm.asm
++                    VERBATIM)
++                list(APPEND OPT_LOADER_SRCS ${MARMASM_PREPROCESSED_SRC})
++            endif()
+         else()
+             list(APPEND OPT_LOADER_SRCS unknown_ext_chain_masm.asm)
+         endif()
