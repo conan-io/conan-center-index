@@ -54,8 +54,6 @@ class MimallocConan(ConanFile):
         if is_msvc(self):
             del self.options.single_object
             del self.options.inject
-        if Version(self.version) < "2.1.9":
-            del self.options.guarded
 
     def configure(self):
         if self.options.shared:
