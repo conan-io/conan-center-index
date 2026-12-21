@@ -2,7 +2,7 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os, fix_apple_shared_install_name
 from conan.tools.env import VirtualBuildEnv
-from conan.tools.files import get, copy, rmdir, rm
+from conan.tools.files import get, copy, rmdir
 from conan.tools.gnu import PkgConfigDeps
 from conan.tools.layout import basic_layout
 from conan.tools.meson import Meson, MesonToolchain
@@ -15,7 +15,7 @@ class ZbarConan(ConanFile):
     name = "zbar"
     license = "LGPL-2.1-only"
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "http://zbar.sourceforge.net/"
+    homepage = "https://github.com/mchehab/zbar"
     topics = ("barcode", "scanner", "decoder", "reader", "bar")
     description = "ZBar is an open source software suite for reading bar codes\
                    from various sources, such as video streams, image files and raw intensity sensors"
@@ -128,7 +128,6 @@ class ZbarConan(ConanFile):
         meson.install()
         rmdir(self, os.path.join(self.package_folder, "share"))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
-        rm(self, "*.la", os.path.join(self.package_folder, "lib"))
         fix_apple_shared_install_name(self)
 
     def package_info(self):
