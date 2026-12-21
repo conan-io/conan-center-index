@@ -2010,6 +2010,17 @@ class BoostConan(ConanFile):
                 self.cpp_info.components[module].libs = module_libraries
 
                 self.cpp_info.components[module].requires = self._dependencies["dependencies"][module] + ["_libboost"]
+                # Since 1.92.0, these stacktrace libraries link boost_stacktrace_dump (noop does not)
+                # https://github.com/boostorg/stacktrace/blob/boost-1.92.0/build/Jamfile.v2#L68
+                if "stacktrace_dump" in self._dependencies["dependencies"] and module in (
+                    "stacktrace_addr2line",
+                    "stacktrace_backtrace",
+                    "stacktrace_basic",
+                    "stacktrace_from_exception",
+                    "stacktrace_windbg",
+                    "stacktrace_windbg_cached",
+                ):
+                    self.cpp_info.components[module].requires.append("stacktrace_dump")
                 self.cpp_info.components[module].set_property("cmake_target_name", "Boost::" + module)
                 self.cpp_info.components[module].names["cmake_find_package"] = module
                 self.cpp_info.components[module].names["cmake_find_package_multi"] = module
