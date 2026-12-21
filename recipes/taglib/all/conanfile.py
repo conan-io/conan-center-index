@@ -1,14 +1,13 @@
 import os
 
 from conan import ConanFile
-from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import stdcpp_library, check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, replace_in_file, rm, rmdir
+from conan.tools.files import copy, get, replace_in_file, rm, rmdir
 from conan.tools.microsoft import is_msvc_static_runtime
 from conan.tools.scm import Version
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.15"
 
 
 class TaglibConan(ConanFile):
@@ -32,24 +31,6 @@ class TaglibConan(ConanFile):
         "bindings": True,
     }
 
-    @property
-    def _min_cppstd(self):
-        # https://github.com/taglib/taglib/blob/v2.0beta/CMakeLists.txt#L5
-        return 17
-
-    @property
-    def _compilers_minimum_version(self):
-        return {
-            "Visual Studio": "16",
-            "msvc": "192",
-            "gcc": "7",
-            "clang": "6",
-            "apple-clang": "10",
-        }
-
-    def export_sources(self):
-        export_conandata_patches(self)
-
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
@@ -63,45 +44,34 @@ class TaglibConan(ConanFile):
 
     def requirements(self):
         self.requires("zlib/[>=1.2.11 <2]")
-        if Version(self.version) >= 2:
-            self.requires("utfcpp/4.0.4")
+        self.requires("utfcpp/[>=4.0.4 <6]")
 
     def validate(self):
-        if Version(self.version) >= 2:
-            if self.settings.compiler.cppstd:
-                check_min_cppstd(self, self._min_cppstd)
-            minimum_version = self._compilers_minimum_version.get(str(self.settings.compiler), False)
-            if minimum_version and Version(self.settings.compiler.version) < minimum_version:
-                raise ConanInvalidConfiguration(
-                    f"{self.ref} requires C++{self._min_cppstd}, which your compiler does not support."
-                )
+        check_min_cppstd(self, 17)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
-    def generate(self):
-        tc = CMakeToolchain(self)
-        tc.variables["ENABLE_CCACHE"] = False
-        tc.variables["VISIBILITY_HIDDEN"] = True
-        tc.variables["BUILD_TESTS"] = False
-        tc.variables["BUILD_EXAMPLES"] = False
-        tc.variables["BUILD_BINDINGS"] = self.options.bindings
-        tc.variables["ENABLE_STATIC_RUNTIME"] = is_msvc_static_runtime(self)
-        tc.generate()
-        cd = CMakeDeps(self)
-        cd.generate()
-
-    def _patch_sources(self):
-        apply_conandata_patches(self)
-        # relocatable shared libs on macOS
+        # Prevent hardcoded full paths in shared DYLID on macOS and derivatives
         for cmakelists in [
             os.path.join(self.source_folder, "taglib", "CMakeLists.txt"),
             os.path.join(self.source_folder, "bindings", "c", "CMakeLists.txt"),
         ]:
             replace_in_file(self, cmakelists, "INSTALL_NAME_DIR ${", "# INSTALL_NAME_DIR ${")
 
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.cache_variables["ENABLE_CCACHE"] = False
+        tc.cache_variables["VISIBILITY_HIDDEN"] = True
+        tc.cache_variables["BUILD_TESTS"] = False
+        tc.cache_variables["BUILD_EXAMPLES"] = False
+        tc.cache_variables["BUILD_BINDINGS"] = self.options.bindings
+        tc.cache_variables["ENABLE_STATIC_RUNTIME"] = is_msvc_static_runtime(self)
+        tc.generate()
+        cd = CMakeDeps(self)
+        cd.generate()
+
     def build(self):
-        self._patch_sources()
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
@@ -120,9 +90,8 @@ class TaglibConan(ConanFile):
         self.cpp_info.components["tag"].set_property("pkg_config_name", "taglib")
         self.cpp_info.components["tag"].includedirs.append(os.path.join("include", "taglib"))
         self.cpp_info.components["tag"].libs = ["tag"]
-        self.cpp_info.components["tag"].requires = ["zlib::zlib"]
-        if Version(self.version) >= 2:
-            self.cpp_info.components["tag"].requires.append("utfcpp::utfcpp")
+        self.cpp_info.components["tag"].requires = ["zlib::zlib", "utfcpp::utfcpp"]
+
         if not self.options.shared:
             self.cpp_info.components["tag"].defines.append("TAGLIB_STATIC")
             if self.settings.os in ["Linux", "FreeBSD"]:
