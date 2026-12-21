@@ -59,14 +59,19 @@ class TaglibConan(ConanFile):
         ]:
             replace_in_file(self, cmakelists, "INSTALL_NAME_DIR ${", "# INSTALL_NAME_DIR ${")
 
+        # Don't hardcode C++ standard (let Conan handle it)
+        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"), "set(CMAKE_CXX_STANDARD 17)", "")
+
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["ENABLE_CCACHE"] = False
         tc.cache_variables["VISIBILITY_HIDDEN"] = True
-        tc.cache_variables["BUILD_TESTS"] = False
+        tc.cache_variables["BUILD_TESTING"] = False
         tc.cache_variables["BUILD_EXAMPLES"] = False
         tc.cache_variables["BUILD_BINDINGS"] = self.options.bindings
         tc.cache_variables["ENABLE_STATIC_RUNTIME"] = is_msvc_static_runtime(self)
+        tc.cache_variables["WITH_ZLIB"] = False
+
         tc.generate()
         cd = CMakeDeps(self)
         cd.generate()
