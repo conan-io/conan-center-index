@@ -131,7 +131,7 @@ class ZbarConan(ConanFile):
         fix_apple_shared_install_name(self)
 
     def package_info(self):
-        self.cpp_info.libs = ["zbar"]
+        self.cpp_info.libs = ["zbargtk", "zbar"] if self.options.with_gtk else ["zbar"]
         self.cpp_info.set_property("pkg_config_name", "zbar")
         if self.settings.os in ("FreeBSD", "Linux") and self.options.enable_pthread:
             self.cpp_info.system_libs = ["pthread"]
