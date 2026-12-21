@@ -1,4 +1,4 @@
 sources:
-  "0.13.3":
-    url: "https://github.com/hellobertrand/zxc/archive/refs/tags/v0.13.3.tar.gz"
-    sha256: "46ff1c9f8c78c19cd891abbbf15b80025f6bbcedd515ddb6ce6c8d91175b5653"
+  "1.1.0":
+    url: "https://github.com/hellobertrand/zxc/archive/refs/tags/v1.1.0.tar.gz"
+    sha256: "d3a711094930c06baa2a459b4f64dc0afaf88b459d31bdbfc5fd4b102a945d85"

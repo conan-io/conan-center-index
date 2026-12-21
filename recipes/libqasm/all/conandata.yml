@@ -1,4 +1,4 @@
 sources:
-  "1.4.1":
-    url: "https://github.com/QuTech-Delft/libqasm/releases/download/1.4.1/libqasm-1.4.1.tar.gz"
-    sha256: "ea20d82978d273a2fb2f778a1e088833e67b9010c5dcb4f4937982a0f89ea842"
+  "1.7.0":
+    url: "https://github.com/QuTech-Delft/libqasm/releases/download/1.7.0/libqasm-1.7.0.tar.gz"
+    sha256: "8f657c3b3180a9517cba80f4f5e5973f056d4a78ca826026f23db052157fd379"

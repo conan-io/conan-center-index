@@ -1,4 +1,7 @@
 sources:
+  "7.4.3":
+    url: "https://github.com/bblanchon/ArduinoJson/archive/refs/tags/v7.4.3.tar.gz"
+    sha256: "a2a8a277fc3cd0404499199bf1468682ea3688f354be0eaf6af8648366911257"
   "7.4.2":
     url: "https://github.com/bblanchon/ArduinoJson/archive/refs/tags/v7.4.2.tar.gz"
     sha256: "681f703dd237f5b7f1dc1d7009a9cf246e88676b349572e73eae9154e8994a55"

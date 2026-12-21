@@ -1,6 +1,20 @@
 # this package's recipe relies on version suffixes to handle imgui's docking branch.
 # Suffix: -docking for docking branch sources
 sources:
+  "1.93.1":
+    core:
+      url: "https://github.com/ocornut/imgui/archive/v1.93.1.tar.gz"
+      sha256: "ab054563b427b32d3096a1bd975813d355aaabecfeb537f13cfda9d1dedfe2af"
+    testengine:
+      url: "https://github.com/ocornut/imgui_test_engine/archive/v1.93.1.tar.gz"
+      sha256: "4afcac5e3a9d036af1118aecc02198f2df996ff594939912f28d9c5fd77cf623"
+  "1.93.1-docking":
+    core:
+      url: "https://github.com/ocornut/imgui/archive/v1.93.1-docking.tar.gz"
+      sha256: "055a0b9023905e7ad9c0852706a7b19ca4cc8a34e56f4b25732edb9d8efda961"
+    testengine:
+      url: "https://github.com/ocornut/imgui_test_engine/archive/v1.93.1.tar.gz"
+      sha256: "4afcac5e3a9d036af1118aecc02198f2df996ff594939912f28d9c5fd77cf623"
   "1.92.9b":
     core:
       url: "https://github.com/ocornut/imgui/archive/v1.92.9b.tar.gz"

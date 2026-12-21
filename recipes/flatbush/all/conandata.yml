@@ -1,4 +1,4 @@
 sources:
-  "1.4.1":
-    url: "https://github.com/chusitoo/flatbush/archive/refs/tags/v1.4.1.zip"
-    sha256: "1d531c49700d11bdc4941d6e8e997ce8e309f24abe849ae294e8aee563c25a47"
+  "1.8.0":
+    url: "https://github.com/chusitoo/flatbush/archive/refs/tags/v1.8.0.zip"
+    sha256: "5d402bfc24b33bc2fc23c27035850540888e1f2704bdc8401f13991414133cca"

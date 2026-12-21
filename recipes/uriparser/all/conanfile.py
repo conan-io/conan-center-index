@@ -83,6 +83,8 @@ class UriparserConan(ConanFile):
         self.cpp_info.set_property("cmake_file_name", "uriparser")
         self.cpp_info.set_property("cmake_target_name", "uriparser::uriparser")
         self.cpp_info.set_property("pkg_config_name", "liburiparser")
+        # Match behaviour in upstream's CMake
+        self.cpp_info.set_property("cmake_config_version_compat", "AnyNewerVersion")
         self.cpp_info.libs = collect_libs(self)
         if not self.options.shared:
             self.cpp_info.defines.append("URI_STATIC_BUILD")

@@ -8,7 +8,7 @@ from conan.tools.microsoft import is_msvc
 import os
 
 
-required_conan_version = ">=1.54.0"
+required_conan_version = ">=2.2.0"
 
 
 class PackageConan(ConanFile):
@@ -31,6 +31,8 @@ class PackageConan(ConanFile):
 
     def layout(self):
         basic_layout(self, src_folder="src")
+        # INFO: Use in-source build. See https://github.com/ThomasDickey/original-mawk/issues/103
+        self.folders.build = self.folders.source
 
     def build_requirements(self):
         if self._settings_build.os == "Windows":
@@ -74,6 +76,9 @@ class PackageConan(ConanFile):
         self._patch_sources()
         autotools = Autotools(self)
         autotools.configure()
+        if is_msvc(self) and self.version == "1.3.4-20260302":
+            # INFO: makebits.h is dependency for ".o" objects. See https://github.com/ThomasDickey/original-mawk/issues/104
+            autotools.make(target="makebits.h")
         autotools.make()
 
     def package(self):
@@ -87,7 +92,3 @@ class PackageConan(ConanFile):
         self.cpp_info.libdirs = []
         self.cpp_info.resdirs = []
         self.cpp_info.includedirs = []
-
-        # TODO: Legacy, to be removed on Conan 2.0
-        bin_folder = os.path.join(self.package_folder, "bin")
-        self.env_info.PATH.append(bin_folder)

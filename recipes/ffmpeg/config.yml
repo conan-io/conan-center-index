@@ -1,5 +1,7 @@
 versions:
-  "9.0.1":
+  "9.1":
+    folder: "all"
+  "9.0.2":
     folder: "all"
   "8.1.2":
     folder: "all"

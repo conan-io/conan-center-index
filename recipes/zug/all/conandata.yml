@@ -1,4 +1,7 @@
 sources:
+  "0.1.2":
+    url: "https://github.com/arximboldi/zug/archive/refs/tags/v0.1.2.tar.gz"
+    sha256: "75ff666a4ce1615b3ca26abbb17b10f5cb5cf5f86c9c293ec430c34750d3ea27"
   "0.1.1":
     url: "https://github.com/arximboldi/zug/archive/refs/tags/v0.1.1.tar.gz"
     sha256: "1b9c8f962e40baa6f0c6af35f957444850063d550078a3ebd0227727b8ef193c"

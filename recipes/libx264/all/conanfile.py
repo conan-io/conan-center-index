@@ -131,7 +131,11 @@ class LibX264Conan(ConanFile):
         if extra_ldflags:
             args["--extra-ldflags"] = " ".join(extra_ldflags)
         tc.update_configure_args(args)
-        tc.generate()
+        tc_env = tc.environment()
+        if self._with_nasm:
+            for flag in getattr(tc, "asflags", []):  # asflags exists since 2.30
+                    tc_env.remove("ASFLAGS", flag)
+        tc.generate(tc_env)
 
     def build(self):
         with chdir(self, self.source_folder):
