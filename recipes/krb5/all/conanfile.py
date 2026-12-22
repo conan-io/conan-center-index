@@ -119,7 +119,7 @@ class Krb5Conan(ConanFile):
         fix_apple_shared_install_name(self)
 
     def package_info(self):
-        self.cpp_info.components["mit-krb5"].libs = ["krb5", "k5crypto", "com_err"]
+        self.cpp_info.components["mit-krb5"].libs = ["krb5", "k5crypto", "com_err", "krb5support"]
         if self.options.get_safe('with_tls') == "openssl":
             self.cpp_info.components["mit-krb5"].requires = ["openssl::crypto"]
         if self.settings.os == "Linux":
