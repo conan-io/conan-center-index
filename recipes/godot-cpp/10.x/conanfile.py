@@ -22,12 +22,12 @@ class GodotCppConan(ConanFile):
 
     options = {
         "fPIC": [True, False],
-        "api_version": ["4.3", "4.4", "4.5", "4.6", "4.7"],
+        "api_version": ["4.3", "4.4", "4.5", "4.6", "4.7", "4.8"],
         "target": ["template_debug", "template_release", "editor"],
     }
     default_options = {
         "fPIC": True,
-        "api_version": "4.7",
+        "api_version": "4.8",
         "target": "template_debug",
     }
     implements = ["auto_shared_fpic"]
@@ -40,7 +40,7 @@ class GodotCppConan(ConanFile):
 
     def validate(self):
         if self.settings.os not in ("Windows", "Linux", "Macos", "iOS", "Android", "Emscripten"):
-            raise ConanInvalidConfiguration("Does not support {self.settings.os}")
+            raise ConanInvalidConfiguration(f"Does not support {self.settings.os}")
         if self.settings.os == "Emscripten" and self.settings.arch != "wasm":
             raise ConanInvalidConfiguration("On Emscripten requires arch=wasm")
 
