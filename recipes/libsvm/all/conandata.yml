@@ -1,4 +1,7 @@
 sources:
+  "337":
+    url: "https://github.com/cjlin1/libsvm/archive/v337.tar.gz"
+    sha256: "0324bcaccd4daba0c007ab715589aed2d5e81a9a0c55bf04c8e3922d19dc8145"
   "333":
     url: "https://github.com/cjlin1/libsvm/archive/v333.tar.gz"
     sha256: "ee898ca11cef85b09e059b278b3ab4ff58cd38f70169829e75b4a3cb9ddc5013"
