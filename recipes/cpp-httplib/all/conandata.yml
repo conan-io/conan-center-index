@@ -1,4 +1,7 @@
 sources:
+  "0.72.0":
+    url: "https://github.com/yhirose/cpp-httplib/archive/v0.72.0.tar.gz"
+    sha256: "9de44ef21c61ed0ab09d2f3d3ee31fb3d51b7c2926c6da4623f409df8ba2f510"
   "0.65.0":
     url: "https://github.com/yhirose/cpp-httplib/archive/v0.65.0.tar.gz"
     sha256: "6fda8f23ff811a751c2b6e694fe2f1aa1625df53a317110329ef57a18f9fa5fb"
