@@ -603,7 +603,7 @@ class BoostConan(ConanFile):
             if Version(self.version) == "1.86.0" and is_msvc(self):
                 setattr(self.options, "without_process", True)
 
-        if Version(self.version) in ["1.90.0", "1.91.0"]:
+        if Version(self.version) in ["1.90.0", "1.91.0", "1.92.0", "1.93.0"]:
             # FIXME: boost.coroutine doesn't support Windows ARM64 due to missing context assembly
             # See https://github.com/boostorg/context/issues/296
             if self._is_windows_platform and "arm" in str(self.settings.arch):
@@ -2010,6 +2010,17 @@ class BoostConan(ConanFile):
                 self.cpp_info.components[module].libs = module_libraries
 
                 self.cpp_info.components[module].requires = self._dependencies["dependencies"][module] + ["_libboost"]
+                # Since 1.92.0, these stacktrace libraries link boost_stacktrace_dump (noop does not)
+                # https://github.com/boostorg/stacktrace/blob/boost-1.92.0/build/Jamfile.v2#L68
+                if "stacktrace_dump" in self._dependencies["dependencies"] and module in (
+                    "stacktrace_addr2line",
+                    "stacktrace_backtrace",
+                    "stacktrace_basic",
+                    "stacktrace_from_exception",
+                    "stacktrace_windbg",
+                    "stacktrace_windbg_cached",
+                ):
+                    self.cpp_info.components[module].requires.append("stacktrace_dump")
                 self.cpp_info.components[module].set_property("cmake_target_name", "Boost::" + module)
                 self.cpp_info.components[module].names["cmake_find_package"] = module
                 self.cpp_info.components[module].names["cmake_find_package_multi"] = module
@@ -2042,6 +2053,12 @@ class BoostConan(ConanFile):
             non_built = all_expected_libraries.difference(all_detected_libraries)
             if non_built:
                 raise ConanException(f"These libraries were expected to be built, but were not built: {non_built}")
+
+            # INFO: Boost.Charconv links libquadmath when __float128 is supported
+            # https://github.com/boostorg/charconv/blob/boost-1.93.0/build/Jamfile#L27
+            if not self._shared and self.settings.compiler == "gcc" and str(self.settings.arch) in ("x86", "x86_64") and "charconv" in self.cpp_info.components:
+                self.cpp_info.components["charconv"].system_libs.append("quadmath")
+                self.cpp_info.components["charconv"].defines.append("BOOST_CHARCONV_HAS_QUADMATH")
 
             if not self.options.without_stacktrace:
                 if self.settings.os in ("Linux", "FreeBSD"):

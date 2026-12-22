@@ -1,4 +1,8 @@
 versions:
+  "1.93.0":
+    folder: all
+  "1.92.0":
+    folder: all
   "1.91.0":
     folder: all
   "1.90.0":
