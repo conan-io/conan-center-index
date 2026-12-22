@@ -12,6 +12,8 @@ sources:
     url: "https://www.apache.org/dyn/closer.lua/arrow/arrow-22.0.0/apache-arrow-22.0.0.tar.gz?action=download"
     sha256: "131250cd24dec0cddde04e2ad8c9e2bc43edc5e84203a81cf71cf1a33a6e7e0f"
 patches:
+  "27.0.0":
+    - patch_file: "patches/27.0.0-0001-fix-downloaded-mimalloc.patch"
   "26.0.1":
     - patch_file: "patches/26.0.1-0001-fix-downloaded-mimalloc.patch"
   "24.0.0":
