@@ -8,7 +8,7 @@ from conan.tools.meson import Meson, MesonToolchain
 from conan.tools.apple import fix_apple_shared_install_name
 
 
-required_conan_version = ">=2.4 "
+required_conan_version = ">=2.4"
 
 
 class ThorvgConan(ConanFile):
