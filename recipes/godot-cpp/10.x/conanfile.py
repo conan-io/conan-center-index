@@ -30,13 +30,10 @@ class GodotCppConan(ConanFile):
         "api_version": "4.8",
         "target": "template_debug",
     }
+    implements = ["auto_shared_fpic"]
 
     def export_sources(self):
         export_conandata_patches(self)
-
-    def config_options(self):
-        if self.settings.os == "Windows":
-            del self.options.fPIC
 
     def layout(self):
         cmake_layout(self, src_folder="src")
@@ -55,7 +52,7 @@ class GodotCppConan(ConanFile):
 
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.cache_variables["GODOTCPP_API_VERSION"] = str(self.options.api_version)
+        tc.cache_variables["GODOTCPP_API_VERSION"] = self.options.api_version
         tc.cache_variables["GODOTCPP_TARGET"] = self.options.target
         if is_msvc(self):
             tc.cache_variables["GODOTCPP_USE_STATIC_CPP"] = is_msvc_static_runtime(self)
