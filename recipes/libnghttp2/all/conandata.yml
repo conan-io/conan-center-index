@@ -1,4 +1,7 @@
 sources:
+  "1.72.0":
+    url: "https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.bz2"
+    sha256: "b93cce78fdade2ccb4de4dd3a6c50342d85bbe024c143350e3961de2cfcd3878"
   "1.68.1":
     url: "https://github.com/nghttp2/nghttp2/releases/download/v1.68.1/nghttp2-1.68.1.tar.bz2"
     sha256: "b761b53cb64916657ea84437973d508fd675e96bb2feb9593a1e43d1959abe95"
