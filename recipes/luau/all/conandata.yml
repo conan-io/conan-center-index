@@ -1,4 +1,7 @@
 sources:
+  "0.751":
+    url: "https://github.com/luau-lang/luau/archive/0.751.tar.gz"
+    sha256: "d3646b335c301c2a178ebf4569d4e850941a98ae0a48c53e23d60ce002302112"
   "0.748":
     url: "https://github.com/Roblox/luau/archive/0.748.tar.gz"
     sha256: "810b13d1480a7a2efa66fe356d7e551d2ba3548823a69a4df5a6597f2beb35e5"
