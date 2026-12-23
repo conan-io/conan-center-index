@@ -1,4 +1,4 @@
 sources:
-  "1.0.2":
-    url: "https://github.com/spnda/fastgltf/archive/refs/tags/v1.0.2.tar.gz"
-    sha256: "a0c5eb24f39e1fc5f54f104ca30648856f8618a6d8eaf3fcc15f1c0ac65de073"
+  "1.0.3":
+    url: "https://github.com/spnda/fastgltf/archive/refs/tags/v1.0.3.tar.gz"
+    sha256: "db5216d977854a5ca80acc43d6a2211bb69fb8d536d130cb61ceef5dd5f6de82"
