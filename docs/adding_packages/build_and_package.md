@@ -12,6 +12,7 @@ Both methods often use build helpers to build binaries and install them into the
     * [Header Only](#header-only)
     * [CMake](#cmake)
     * [Autotools](#autotools)
+    * [Meson](#meson)
     * [System Packages](#system-packages)<!-- endToc -->
 
 ## Build Method
@@ -44,6 +45,14 @@ For C/C++ projects which use CMake for building, you can take a look on [cmake p
 ### Autotools
 
 There is an [autotools package template](../package_templates/autotools_package/) amiable to start from.
+
+### Meson
+
+There is a [meson package template](../package_templates/meson_package/) to start from.
+
+#### Static libraries with MSVC
+
+By default, Meson names static libraries `libfoo.a` instead of `foo.lib`, even when building with MSVC. Recipes should not rename these files and set at least required_conan_version = ">=2.18". Note that some recipes written before conan 2.18 still contain a `fix_msvc_libname` helper but it should not be added to new recipes.
 
 ### System Packages
 
