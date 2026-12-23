@@ -33,13 +33,13 @@ class PackioConan(ConanFile):
 
     def requirements(self):
         if self.options.get_safe("msgpack"):
-            self.requires("msgpack-cxx/7.0.0")
+            self.requires("msgpack-cxx/[>=7.0.0 <10]")
 
         if self.options.get_safe("nlohmann_json"):
             self.requires("nlohmann_json/3.9.1")
 
         if self.options.get_safe("boost_json") or not self.options.get_safe("standalone_asio"):
-            self.requires("boost/1.83.0")
+            self.requires("boost/[>=1.83.0 <2]")
 
         if self.options.get_safe("standalone_asio"):
             self.requires("asio/1.18.1")
