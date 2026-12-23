@@ -1,4 +1,7 @@
 sources:
+  "4.9.0":
+    url: "https://github.com/NVIDIA/cutlass/archive/refs/tags/v4.9.0.tar.gz"
+    sha256: "9d64fe4f29d02b040ee43907b20710e2951c75a9e42c0353fff3428d160ed3a5"
   "4.5.1":
     url: "https://github.com/NVIDIA/cutlass/archive/refs/tags/v4.5.1.tar.gz"
     sha256: "550a27be6fe92de8bed43101b64f6b52878346409472b3e94e5b82f65b5b58cb"
