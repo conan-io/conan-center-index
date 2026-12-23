@@ -9,7 +9,7 @@
 -find_library(MSGPACK_LIB msgpack)
 -find_package(CURL)
 +find_package(OpenTracing REQUIRED CONFIG)
-+find_package(msgpack REQUIRED CONFIG)
++find_package(msgpack-cxx REQUIRED CONFIG)
 +find_package(CURL REQUIRED CONFIG)
  find_package(Threads REQUIRED)
 -
@@ -24,8 +24,8 @@
    set(COVERAGE_LIBRARIES gcov)
  endif()
 -set(DATADOG_LINK_LIBRARIES ${OPENTRACING_LIB} ${CURL_LIBRARIES} Threads::Threads ${COVERAGE_LIBRARIES})
-+set(DATADOG_LINK_LIBRARIES OpenTracing::OpenTracing CURL::libcurl ${msgpack_LIBRARIES} ZLIB::ZLIB Threads::Threads)
-+include_directories(${msgpack_INCLUDE_DIRS})
++set(DATADOG_LINK_LIBRARIES OpenTracing::OpenTracing CURL::libcurl msgpack-cxx ZLIB::ZLIB Threads::Threads)
++include_directories(${msgpack-cxx_INCLUDE_DIRS})
  
  ## Shared lib
  if(BUILD_SHARED)

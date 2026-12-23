@@ -1,12 +1,9 @@
-#include <datadog/opentracing.h>
+#include <datadog/version.h>
+
 #include <iostream>
-#include <string>
 
-int main(int argc, char *argv[])
-{
-  datadog::opentracing::TracerOptions tracer_options{"localhost", 8126, "compiled-in example"};
-  auto tracer = datadog::opentracing::makeTracer(tracer_options);
-
-  tracer->Close();
-  return 0;
+int main() {
+  // Defined in the library (not inline), so this checks that we link against it
+  std::cout << "dd-opentracing-cpp version: " << datadog::version::tracer_version << std::endl;
+  return datadog::version::tracer_version.empty() ? 1 : 0;
 }
