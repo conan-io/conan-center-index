@@ -1,3 +1,7 @@
+Add MACOS_FRAMEWORK to static link flags
+
+https://github.com/krb5/krb5/commit/9a27137bfa04f9ae79b19cce7cdb05680dfe844e
+
 diff --git a/src/build-tools/mit-krb5.pc.in b/src/build-tools/mit-krb5.pc.in
 index fdc5577..e5fde40 100644
 --- a/src/build-tools/mit-krb5.pc.in
