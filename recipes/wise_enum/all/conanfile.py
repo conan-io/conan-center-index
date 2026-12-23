@@ -6,6 +6,7 @@ from conan.tools.layout import basic_layout
 from conan.tools.microsoft import is_msvc
 from conan.tools.scm import Version
 import os
+import sys
 
 required_conan_version = ">=1.50.0"
 
@@ -30,6 +31,8 @@ class WiseEnumConan(ConanFile):
     license = "BSL-1.0"
     package_type = "header-library"
     settings = "os", "arch", "compiler", "build_type"
+    options = {"max_enums": [None, 256, 512]}
+    default_options = {"max_enums": None}
     no_copy_source = True
 
     @property
@@ -46,7 +49,8 @@ class WiseEnumConan(ConanFile):
         basic_layout(self, src_folder="src")
 
     def package_id(self):
-        self.info.clear()
+        # The generated header depends on max_enums.
+        self.info.settings.clear()
 
     def validate(self):
         if is_msvc(self):
@@ -65,11 +69,16 @@ class WiseEnumConan(ConanFile):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
     def build(self):
-        pass
+        if self.options.max_enums:
+            script = os.path.join(self.source_folder, "create_generated.py")
+            self.run(f'"{sys.executable}" "{script}" {self.options.max_enums} wise_enum_generated.h')
 
     def package(self):
         copy(self, "LICENSE", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
-        copy(self, "*.h", src=self.source_folder, dst=os.path.join(self.package_folder, "include"))
+        include_dir = os.path.join(self.package_folder, "include")
+        copy(self, "*.h", src=self.source_folder, dst=include_dir, excludes="wise_enum_generated.h")
+        header_dir = self.build_folder if self.options.max_enums else self.source_folder
+        copy(self, "wise_enum_generated.h", src=header_dir, dst=include_dir)
 
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "WiseEnum")
