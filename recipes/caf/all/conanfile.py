@@ -4,10 +4,10 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
-from conan.tools.files import apply_conandata_patches, export_conandata_patches, copy, get, rmdir
+from conan.tools.files import copy, get, rmdir
 from conan.tools.scm import Version
 
-required_conan_version = ">=2.0"
+required_conan_version = ">=2.15"
 
 
 class CAFConan(ConanFile):
@@ -31,9 +31,6 @@ class CAFConan(ConanFile):
         "log_level": "quiet",
         "with_openssl": True,
     }
-
-    def export_sources(self):
-        export_conandata_patches(self)
 
     def config_options(self):
         if self.settings.os == "Windows":
@@ -70,19 +67,16 @@ class CAFConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         cppstd = str(self.settings.compiler.cppstd).replace("gnu", "")
-        if Version(self.version) >= "1.0.0":
-            tc.variables["CAF_CXX_VERSION"] = cppstd
-        tc.variables["CAF_ENABLE_OPENSSL_MODULE"] = self.options.with_openssl
-        tc.variables["CAF_ENABLE_EXAMPLES"] = False
-        tc.variables["CAF_ENABLE_TOOLS"] = False
-        tc.variables["CAF_ENABLE_TESTING"] = False
-        tc.variables["CAF_LOG_LEVEL"] = str(self.options.log_level).upper()
+        tc.cache_variables["CAF_CXX_VERSION"] = cppstd
+        tc.cache_variables["CAF_ENABLE_OPENSSL_MODULE"] = self.options.with_openssl
+        tc.cache_variables["CAF_ENABLE_EXAMPLES"] = False
+        tc.cache_variables["CAF_ENABLE_TESTING"] = False
+        tc.cache_variables["CAF_LOG_LEVEL"] = str(self.options.log_level).upper()
         tc.generate()
         deps = CMakeDeps(self)
         deps.generate()
 
     def build(self):
-        apply_conandata_patches(self)
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
