@@ -177,6 +177,11 @@ class GperftoolsConan(ConanFile):
         # Avoid building gtest and bencmark by default (no option)
         replace_in_file(self, makefile_in, "libgtest.la ", "")
         replace_in_file(self, makefile_in, " librun_benchmark.la", "")
+        if Version(self.version) >= "2.19":
+            # aw-backtrace is built as C++20, but automake puts its -std=c++20 before $(CXXFLAGS),
+            # where Conan's compiler.cppstd flag (e.g. -std=gnu++17) would override it
+            replace_in_file(self, makefile_in, "$(libaw_backtrace_la_CXXFLAGS) $(CXXFLAGS)",
+                            "$(CXXFLAGS) $(libaw_backtrace_la_CXXFLAGS)")
 
     def build(self):
         if self.settings.os == "Windows":
