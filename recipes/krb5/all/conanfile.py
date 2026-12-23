@@ -130,6 +130,8 @@ class Krb5Conan(ConanFile):
 
         self.cpp_info.components["libkrb5"].libs = []
         self.cpp_info.components["libkrb5"].requires = ["mit-krb5"]
+        if is_apple_os(self):
+            self.cpp_info.components["libkrb5"].frameworks = ["Kerberos"]
 
         self.cpp_info.components["mit-krb5-gssapi"].libs = ["gssapi_krb5"]
         self.cpp_info.components["mit-krb5-gssapi"].requires = ["mit-krb5"]
