@@ -18,13 +18,17 @@ class Krb5Conan(ConanFile):
     topics = ("kerberos", "network", "authentication", "protocol", "client", "server", "cryptography")
     license = "DocumentRef-NOTICE:LicenseRef-"
     url = "https://github.com/conan-io/conan-center-index"
-    package_type = "shared-library"
+    package_type = "library"
     options = {
+        "shared": [True, False],
+        "fPIC": [True, False],
         "use_thread": [True, False],
         "use_dns_realms": [True, False],
         "with_tls": [False, "openssl"],
     }
     default_options = {
+        "shared": False,
+        "fPIC": True,
         "use_thread": True,
         "use_dns_realms": False,
         "with_tls": "openssl"
@@ -35,13 +39,11 @@ class Krb5Conan(ConanFile):
         "with_tls": "Enable TLS support with OpenSSL",
     }
     settings = "os", "arch", "compiler", "build_type"
+    languages = "C"
+    implements = ["auto_shared_fpic"]
 
     def export_sources(self):
         export_conandata_patches(self)
-
-    def configure(self):
-        self.settings.rm_safe("compiler.libcxx")
-        self.settings.rm_safe("compiler.cppstd")
 
     def layout(self):
         basic_layout(self, src_folder="src")
@@ -83,6 +85,7 @@ class Krb5Conan(ConanFile):
                 # Cannot test for printf positional argument support when cross compiling
                 "ac_cv_printf_positional=yes",
             ])
+        tc.extra_cflags.append("-fcommon")
         tc.generate()
 
         pkg = AutotoolsDeps(self)
