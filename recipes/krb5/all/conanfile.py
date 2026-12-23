@@ -85,6 +85,8 @@ class Krb5Conan(ConanFile):
                 # Cannot test for printf positional argument support when cross compiling
                 "ac_cv_printf_positional=yes",
             ])
+        # INFO: Adding -fcommon to CFLAGS to avoid multiple definition errors
+        # See https://krbdev.mit.edu/rt/Ticket/History.html?id=8996
         tc.extra_cflags.append("-fcommon")
         tc.generate()
 
