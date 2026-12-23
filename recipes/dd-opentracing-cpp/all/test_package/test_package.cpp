@@ -1,9 +1,16 @@
-#include <datadog/version.h>
+#include <datadog/opentracing.h>
 
 #include <iostream>
 
 int main() {
-  // Defined in the library (not inline), so this checks that we link against it
-  std::cout << "dd-opentracing-cpp version: " << datadog::version::tracer_version << std::endl;
-  return datadog::version::tracer_version.empty() ? 1 : 0;
+  // makeTracer is the library's exported entry point. No spans are created, so
+  // nothing is sent to an agent, and Close() (which flushes) is not called.
+  datadog::opentracing::TracerOptions options;
+  options.service = "test_package";
+  auto tracer = datadog::opentracing::makeTracer(options);
+  if (!tracer) {
+    std::cerr << "makeTracer returned null" << std::endl;
+    return 1;
+  }
+  return 0;
 }
