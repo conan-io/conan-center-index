@@ -1,4 +1,5 @@
 import os
+import textwrap
 
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
@@ -169,6 +170,65 @@ class OpenMPIConan(ConanFile):
         rmdir(self, os.path.join(self.package_folder, "res", "man"))
         rm(self, "*.la", self.package_folder, recursive=True)
         fix_apple_shared_install_name(self)
+        self._create_cmake_module_variables(
+            os.path.join(self.package_folder, self._module_file_rel_path))
+
+    @property
+    def _module_file_rel_path(self):
+        return os.path.join("lib", "cmake", f"conan-official-{self.name}-variables.cmake")
+
+    def _create_cmake_module_variables(self, module_file):
+        # Variables set by CMake's FindMPI module, e.g. MPI_C_FOUND and MPI_C_LIBRARIES,
+        # which are used instead of the MPI::MPI_<lang> targets by many projects, e.g. HDF5
+        # https://cmake.org/cmake/help/latest/module/FindMPI.html#variables-for-using-mpi
+        content = textwrap.dedent("""\
+            get_filename_component(_conan_openmpi_prefix "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+            # MPI standard version implemented by Open MPI 4.x
+            set(MPI_VERSION "3.1")
+            set(MPI_VERSION_MAJOR 3)
+            set(MPI_VERSION_MINOR 1)
+            set(MPI_FOUND TRUE)
+            foreach(_conan_openmpi_lang IN ITEMS C CXX Fortran)
+                if(TARGET MPI::MPI_${_conan_openmpi_lang})
+                    set(MPI_${_conan_openmpi_lang}_FOUND TRUE)
+                    set(MPI_${_conan_openmpi_lang}_VERSION "${MPI_VERSION}")
+                    set(MPI_${_conan_openmpi_lang}_VERSION_MAJOR ${MPI_VERSION_MAJOR})
+                    set(MPI_${_conan_openmpi_lang}_VERSION_MINOR ${MPI_VERSION_MINOR})
+                    set(MPI_${_conan_openmpi_lang}_LIBRARIES MPI::MPI_${_conan_openmpi_lang})
+                    set(MPI_${_conan_openmpi_lang}_INCLUDE_DIRS
+                        "${_conan_openmpi_prefix}/include" "${_conan_openmpi_prefix}/include/openmpi")
+                    set(MPI_${_conan_openmpi_lang}_INCLUDE_PATH "${MPI_${_conan_openmpi_lang}_INCLUDE_DIRS}")
+                    set(MPI_${_conan_openmpi_lang}_COMPILE_OPTIONS "")
+                    set(MPI_${_conan_openmpi_lang}_COMPILE_DEFINITIONS "")
+                    set(MPI_${_conan_openmpi_lang}_LINK_FLAGS "")
+                endif()
+            endforeach()
+            if(TARGET MPI::MPI_C)
+                set(MPI_C_COMPILER "${_conan_openmpi_prefix}/bin/mpicc")
+            endif()
+            if(TARGET MPI::MPI_CXX)
+                set(MPI_CXX_COMPILER "${_conan_openmpi_prefix}/bin/mpicxx")
+            endif()
+            if(TARGET MPI::MPI_Fortran)
+                set(MPI_Fortran_COMPILER "${_conan_openmpi_prefix}/bin/mpifort")
+            endif()
+            # the libraries of the MPI::MPI_<lang> targets depend on the configuration,
+            # e.g. for check_symbol_exists() with CMAKE_REQUIRED_LIBRARIES "${MPI_C_LIBRARIES}"
+            if(NOT DEFINED CMAKE_TRY_COMPILE_CONFIGURATION AND CMAKE_BUILD_TYPE)
+                set(CMAKE_TRY_COMPILE_CONFIGURATION "${CMAKE_BUILD_TYPE}")
+            endif()
+            set(MPIEXEC_EXECUTABLE "${_conan_openmpi_prefix}/bin/mpiexec")
+            set(MPIEXEC_NUMPROC_FLAG "-n")
+            set(MPIEXEC_PREFLAGS "")
+            set(MPIEXEC_POSTFLAGS "")
+            cmake_host_system_information(RESULT MPIEXEC_MAX_NUMPROCS QUERY NUMBER_OF_PHYSICAL_CORES)
+            if(NOT MPIEXEC_MAX_NUMPROCS GREATER 0)
+                set(MPIEXEC_MAX_NUMPROCS 2)
+            endif()
+            unset(_conan_openmpi_lang)
+            unset(_conan_openmpi_prefix)
+        """)
+        save(self, module_file, content)
 
     def package_info(self):
         # Based on https://cmake.org/cmake/help/latest/module/FindMPI.html#variables-for-using-mpi
@@ -176,7 +236,8 @@ class OpenMPIConan(ConanFile):
         self.cpp_info.set_property("cmake_file_name", "MPI")
         # TODO: Use None when available as Conan feature.
         self.cpp_info.set_property("pkg_config_name", "_ompi-do-not-use")
-        # TODO: export a .cmake module to correctly set all variables set by CMake's FindMPI.cmake
+        # the variables of CMake's FindMPI module
+        self.cpp_info.set_property("cmake_build_modules", [self._module_file_rel_path])
 
         requires = [
             "hwloc::hwloc",
