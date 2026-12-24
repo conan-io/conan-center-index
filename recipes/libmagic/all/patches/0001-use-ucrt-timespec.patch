@@ -1,0 +1,19 @@
+Subject: [PATCH] Use UCRT timespec for CDF timestamps on MSVC
+
+The Winsock timeval fallback has a 32-bit seconds field. The CDF reader
+passes its address to a function taking time_t *, which is 64-bit in the
+normal MSVC runtime. Keep the existing fallback on other Windows toolchains.
+
+diff --git a/src/cdf.h b/src/cdf.h
+--- a/src/cdf.h
++++ b/src/cdf.h
+@@ -35,7 +35,8 @@
+ #ifndef _H_CDF_
+ #define _H_CDF_
+ 
+-#ifdef WIN32
++/* The UCRT has a timespec with a time_t seconds field. */
++#if defined(WIN32) && !defined(_MSC_VER)
+ #include <winsock2.h>
+ #define timespec timeval
+ #define tv_nsec tv_usec

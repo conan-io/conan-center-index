@@ -21,7 +21,14 @@ class TestPackageConan(ConanFile):
         cmake.build()
 
     def test(self):
+        # A cross-built executable cannot run here, but the rules must still be packaged.
+        package = self.dependencies["libmagic"]
+        database = os.path.join(package.package_folder, "res", "magic.mgc")
+        if not os.path.isfile(database) or not os.path.getsize(database):
+            raise RuntimeError("Missing or empty libmagic database")
         if can_run(self):
-            self.run("file --version", env="conanrun")
-            bin_path = os.path.join(self.cpp.build.bindir, "test_package")
-            self.run(bin_path, env="conanrun")
+            suffix = ".exe" if self.settings.os == "Windows" else ""
+            program = os.path.join(package.cpp_info.bindirs[0], "file" + suffix)
+            self.run(f'"{program}" --version', env="conanrun")
+            bin_path = os.path.join(self.cpp.build.bindir, "test_package" + suffix)
+            self.run(f'"{bin_path}"', env="conanrun")

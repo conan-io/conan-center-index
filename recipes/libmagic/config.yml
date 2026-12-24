@@ -1,3 +1,5 @@
 versions:
+  "5.48":
+    folder: all
   "5.45":
     folder: all
