@@ -2,7 +2,7 @@
 
 --- a/autosetup/sqlite-config.tcl
 +++ b/autosetup/sqlite-config.tcl
-@@ -902,21 +902,21 @@
+@@ -906,21 +906,21 @@ proc sqlite-handle-soname {} {
      # and this project has no direct use for soname, so default to
      # none. Package maintainers, on the other hand, like to have an
      # soname.
@@ -27,7 +27,7 @@
    if {[proj-check-soname $soname]} {
      define LDFLAGS_LIBSQLITE3_SONAME [get-define LDFLAGS_SONAME_PREFIX]$soname
      msg-result "Setting SONAME using: [get-define LDFLAGS_LIBSQLITE3_SONAME]"
-@@ -1637,24 +1637,24 @@
+@@ -1641,24 +1641,24 @@ proc sqlite-handle-hpux {} {
  # extension). If --dll-basename is not provided (or programmatically
  # set - see [sqlite-handle-env-quirks]) then this is always
  # "libsqlite3", otherwise it may use a different value based on the
@@ -56,7 +56,7 @@
  
  ########################################################################
  # Handles the --out-implib flag.
-@@ -1688,15 +1688,15 @@
+@@ -1692,15 +1692,15 @@ proc sqlite-handle-dll-basename {} {
  proc sqlite-handle-out-implib {} {
    define LDFLAGS_OUT_IMPLIB ""
    define SQLITE_OUT_IMPLIB ""

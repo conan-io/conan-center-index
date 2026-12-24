@@ -4,7 +4,7 @@ Custom patch provided by the Conan Center Index.
 
 --- a/main.mk
 +++ b/main.mk
-@@ -1126,7 +1126,7 @@ T.link.tcl = $(T.tcl.env.source); $(T.link)
+@@ -1135,7 +1135,7 @@ T.link.tcl = $(T.tcl.env.source); $(T.link)
  # of the static library ($(libsqlite3.LIB)) is constant on all tested
  # platforms.
  #
@@ -13,7 +13,7 @@ Custom patch provided by the Conan Center Index.
  #
  # libsqlite3.DLL => the DLL library
  #
-@@ -1142,7 +1142,7 @@ libsqlite3.out.implib ?=
+@@ -1151,7 +1151,7 @@ libsqlite3.out.implib ?=
  #
  # libsqlite3.LIB => the static library
  #
@@ -22,7 +22,7 @@ Custom patch provided by the Conan Center Index.
  
  #
  # libsqlite3.DLL.install-rules => the suffix of the symoblic name of
-@@ -1626,12 +1626,12 @@ install-dll-darwin: $(install-dir.lib) $(libsqlite3.DLL)
+@@ -1635,12 +1635,12 @@ install-dll-darwin: $(install-dir.lib) $(libsqlite3.DLL)
  	$(INSTALL) $(libsqlite3.DLL) "$(install-dir.lib)"
  	@echo "Setting up $(libsqlite3.DLL) version symlinks..."; \
  	cd "$(install-dir.lib)" || exit $$?; \
@@ -39,7 +39,7 @@ Custom patch provided by the Conan Center Index.
  
  install-dll-1: install-dll-$(libsqlite3.DLL.install-rules)
  install-dll-0 install-dll-:
-@@ -2564,7 +2564,7 @@ tidy:
+@@ -2578,7 +2578,7 @@ tidy:
  	rm -f lemon$(B.exe) sqlite*.tar.gz
  	rm -f mkkeywordhash$(B.exe) mksourceid$(B.exe)
  	rm -f parse.* fts5parse.*
