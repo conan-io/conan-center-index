@@ -1,0 +1,4 @@
+sources:
+  "2.5.1":
+    url: "https://github.com/thun-res/vlink/archive/refs/tags/v2.5.1.tar.gz"
+    sha256: "2610f25e9bbefeee09e4dbafd115a6467e351905890476dad6374b9cc4944793"
