@@ -1,4 +1,7 @@
 sources:
+  "7.7":
+    url: "https://github.com/avaneev/r8brain-free-src/archive/refs/tags/7.7.tar.gz"
+    sha256: "881266c76e544c706049552e207e79c2b302270e68ebf9d3869921698b922b9c"
   "6.5":
     url: "https://github.com/avaneev/r8brain-free-src/archive/refs/tags/version-6.5.tar.gz"
     sha256: "09114b9e6dc6ccee3049534bbb94a7d40a8a07fdfe86e4edce03f76078cee45d"

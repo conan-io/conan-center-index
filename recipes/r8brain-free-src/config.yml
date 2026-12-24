@@ -1,4 +1,6 @@
 versions:
+  "7.7":
+    folder: all
   "6.5":
     folder: all
   "6.4":

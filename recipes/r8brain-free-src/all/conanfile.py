@@ -29,24 +29,40 @@ class R8brainFreeSrcConan(ConanFile):
     }
     exports_sources = ["CMakeLists.txt"]
 
+    @property
+    def _is_header_only(self):
+        # Since 7.0 only the PFFFT backends have source files to compile
+        return Version(self.version) >= "7.0" and self.options.fft == "ooura"
+
     def config_options(self):
         if self.settings.os == "Windows":
             del self.options.fPIC
 
     def configure(self):
-        if self.options.shared:
+        if self._is_header_only:
+            self.package_type = "header-library"
+            self.options.rm_safe("shared")
+            self.options.rm_safe("fPIC")
+        elif self.options.shared:
             self.options.rm_safe("fPIC")
 
     def layout(self):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        if self.options.fft == "pffft":
+        # Since 7.0 the bundled pffft is used: pffft_zconvolve() is an r8brain addition that
+        # relies on pffft's private internals, so it can't be built against the pffft package
+        if self.options.fft == "pffft" and Version(self.version) < "7.0":
             self.requires("pffft/cci.20210511")
         # TODO: use pffft_double package when possible
 
+    def package_id(self):
+        # self.options is not accessible in package_id()
+        if Version(self.version) >= "7.0" and self.info.options.fft == "ooura":
+            self.info.clear()
+
     def validate(self):
-        if self.options.fft == "ooura" and is_msvc(self) and self.options.shared:
+        if self.options.fft == "ooura" and is_msvc(self) and self.options.get_safe("shared"):
             raise ConanInvalidConfiguration(f"{self.ref} cannot be built shared with Visual Studio")
 
         if self.options.fft == "pffft_double" and Version(self.version) < "4.10":
@@ -56,6 +72,9 @@ class R8brainFreeSrcConan(ConanFile):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
     def generate(self):
+        if self._is_header_only:
+            return
+
         tc = CMakeToolchain(self)
         tc.variables["R8BRAIN_SRC_DIR"] = self.source_folder.replace("\\", "/")
         tc.variables["R8BRAIN_WITH_PFFFT"] = self.options.fft == "pffft"
@@ -66,17 +85,30 @@ class R8brainFreeSrcConan(ConanFile):
         deps.generate()
 
     def build(self):
+        if self._is_header_only:
+            return
+
         cmake = CMake(self)
         cmake.configure(build_script_folder=os.path.join(self.source_folder, os.pardir))
         cmake.build()
 
     def package(self):
         copy(self, pattern="LICENSE", dst=os.path.join(self.package_folder, "licenses"), src=self.source_folder)
-        cmake = CMake(self)
-        cmake.install()
+        if self._is_header_only:
+            include_folder = os.path.join(self.package_folder, "include")
+            copy(self, "CDSP*", src=self.source_folder, dst=include_folder)
+            copy(self, "r8b*.h", src=self.source_folder, dst=include_folder)
+            copy(self, "fft4g.h", src=os.path.join(self.source_folder, "fft"), dst=os.path.join(include_folder, "fft"))
+        else:
+            cmake = CMake(self)
+            cmake.install()
 
     def package_info(self):
-        self.cpp_info.libs = ["r8brain"]
+        if self._is_header_only:
+            self.cpp_info.bindirs = []
+            self.cpp_info.libdirs = []
+        else:
+            self.cpp_info.libs = ["r8brain"]
 
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs.extend(["pthread", "m",])
