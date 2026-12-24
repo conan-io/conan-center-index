@@ -32,6 +32,7 @@ class OpenSSLConan(ConanFile):
         "capieng_dialog": [True, False],
         "enable_capieng": [True, False],
         "enable_trace": [True, False],
+        "enable_ktls": [True, False],
         "no_aria": [True, False],
         "no_apps": [True, False],
         "no_autoload_config": [True, False],
@@ -125,6 +126,8 @@ class OpenSSLConan(ConanFile):
             self.options.rm_safe("enable_capieng")
         else:
             self.options.rm_safe("fPIC")
+        if self.settings.os not in ("Linux", "FreeBSD"):
+            self.options.rm_safe("enable_ktls")
 
     def configure(self):
         if self.options.shared:
@@ -182,6 +185,9 @@ class OpenSSLConan(ConanFile):
             target = f"VC-{target}"  # VC- prefix is important as it's checked by Configure
         if self._is_mingw:
             target = f"mingw-{target}"
+        if self.options.get_safe("enable_ktls"):
+            # As with VC-, Configure checks the prefix: without it, kernel TLS is disabled without an error
+            target = f"{'linux' if self.settings.os == 'Linux' else 'BSD'}-{target}"
         return target
 
     @property
