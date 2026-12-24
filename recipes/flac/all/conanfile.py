@@ -22,11 +22,13 @@ class FlacConan(ConanFile):
         "shared": [True, False],
         "fPIC": [True, False],
         "with_cxxlibs": [True, False],
+        "with_ogg": [True, False],
     }
     default_options = {
         "shared": False,
         "fPIC": True,
         "with_cxxlibs": True,
+        "with_ogg": True,
     }
 
     def export_sources(self):
@@ -41,7 +43,8 @@ class FlacConan(ConanFile):
             self.options.rm_safe("fPIC")
 
     def requirements(self):
-        self.requires("ogg/1.3.5")
+        if self.options.with_ogg:
+            self.requires("ogg/1.3.5")
 
     def build_requirements(self):
         if Version(self.version) < "1.4.2" and self.settings.arch in ["x86", "x86_64"]:
@@ -61,6 +64,7 @@ class FlacConan(ConanFile):
         tc.variables["BUILD_PROGRAMS"] = not is_apple_os(self) or self.settings.os == "Macos"
         tc.variables["BUILD_TESTING"] = False
         tc.variables["BUILD_CXXLIBS"] = self.options.with_cxxlibs
+        tc.variables["WITH_OGG"] = self.options.with_ogg
         tc.cache_variables["CMAKE_POLICY_DEFAULT_CMP0077"] = "NEW"
         if Version(self.version) < "1.3.4":
             tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5" # CMake 4 support
@@ -101,7 +105,8 @@ class FlacConan(ConanFile):
         self.cpp_info.components["libflac"].set_property("cmake_target_name", "FLAC::FLAC")
         self.cpp_info.components["libflac"].set_property("pkg_config_name", "flac")
         self.cpp_info.components["libflac"].libs = ["FLAC"]
-        self.cpp_info.components["libflac"].requires = ["ogg::ogg"]
+        if self.options.with_ogg:
+            self.cpp_info.components["libflac"].requires = ["ogg::ogg"]
 
         if self.options.with_cxxlibs:
             self.cpp_info.components["libflac++"].set_property("cmake_target_name", "FLAC::FLAC++")
