@@ -1,0 +1,4 @@
+sources:
+  "1.1.1":
+    url: "https://github.com/utilvo/pdf-ua-inspector/archive/refs/tags/v1.1.1.tar.gz"
+    sha256: "ec108c2205ee499fa495a6c72b9c7ef9cb883448f17336fdf7f94a0d09b82bbd"
