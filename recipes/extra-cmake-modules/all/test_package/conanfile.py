@@ -23,7 +23,12 @@ class TestPackageConan(ConanFile):
 
     def build(self):
         cmake = CMake(self)
-        cmake.configure()
+        deps = self.dependencies.build if conan_version >= "2" else self.dependencies
+        ecm = deps["extra-cmake-modules"]
+        cmake.configure(variables={
+            "ECM_TEST_VERSION": str(ecm.ref.version),
+            "ECM_TEST_PREFIX": ecm.package_folder.replace("\\", "/"),
+        })
         cmake.build()
 
     def test(self):

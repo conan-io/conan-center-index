@@ -1,8 +1,15 @@
 sources:
+  "6.33.0":
+    url: "https://download.kde.org/stable/frameworks/6.33/extra-cmake-modules-6.33.0.tar.xz"
+    sha256: "fac715dbed88a9faa8ca0c43d7c2fc83d748707a5038178c472ed469cef6fd12"
   "6.8.0":
     url: "https://download.kde.org/stable/frameworks/6.8/extra-cmake-modules-6.8.0.tar.xz"
     sha256: "ff8a0bf72285bec1768e3acd8f7c665a26d55a1527e96d73e35789dc9f0e3472"
 patches:
+  "6.33.0":
+    - patch_file: "patches/6.33.0-relocatable-prefix.patch"
+      patch_description: "Resolve ECM_PREFIX at use time and keep consumer installs out of the Conan cache"
+      patch_type: "conan"
   "6.8.0":
     - patch_file: "patches/0001-fix-find_package-qt.patch"
       patch_description: "fix find_package qt"

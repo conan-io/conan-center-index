@@ -1,8 +1,11 @@
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.15)
 project(test_package LANGUAGES CXX)
 
 
-find_package(ECM REQUIRED NO_MODULE)
+find_package(ECM ${ECM_TEST_VERSION} EXACT REQUIRED NO_MODULE)
+if(NOT ECM_DIR STREQUAL "${ECM_TEST_PREFIX}/res/ECM/cmake")
+    message(FATAL_ERROR "Found ECM outside the tested package: ${ECM_DIR}")
+endif()
 list(APPEND CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 include(ECMGenerateHeaders)
 
