@@ -1,4 +1,7 @@
 sources:
+  "9.0.1":
+    url: "https://github.com/fastfloat/fast_float/archive/refs/tags/v9.0.1.tar.gz"
+    sha256: "d17f29096a4a05562eff5f9480deac1173ba860c39c44e46e974de7536a5ae8c"
   "8.4.0":
     url: "https://github.com/fastfloat/fast_float/archive/refs/tags/v8.4.0.tar.gz"
     sha256: "0bf4277827259720028bbef6c11d400f07482608bea5952b289baaef6af141a4"
