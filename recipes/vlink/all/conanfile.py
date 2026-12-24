@@ -126,6 +126,10 @@ class VLinkConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 17)
+        if self.settings.arch in ["x86", "armv6", "armv7", "armv7hf", "armv7s", "armv7k"]:
+            raise ConanInvalidConfiguration(
+                f"{self.ref} does not support 32-bit architecture '{self.settings.arch}'"
+            )
         if self.options.with_webviz and not self.options.with_proxy:
             raise ConanInvalidConfiguration(
                 f"{self.ref} option 'with_webviz=True' requires 'with_proxy=True'"
@@ -167,7 +171,7 @@ class VLinkConan(ConanFile):
 
     def _patch_sources(self):
         # Unvendor bundled header-only libraries in favor of ConanCenter packages.
-        # Only thirdparty/lzav is kept because lzav is not yet packaged in ConanCenter.
+        # Keep thirdparty/lzav (not packaged) and thirdparty/websocketpp (when with_webviz=True).
         self._remove_bundled_thirdparty("doctest")
         self._remove_bundled_thirdparty("eigen3")
 
@@ -240,14 +244,7 @@ class VLinkConan(ConanFile):
             "#if __has_builtin(__yield)",
             "#if __has_builtin(__yield) && !defined(__APPLE__)",
         )
-        # 2) MSVC x86 (32-bit): guard 64-bit sizeof(Bytes)==128 check with _M_IX86.
-        replace_in_file(
-            self,
-            os.path.join(self.source_folder, "src", "base", "bytes.cc"),
-            "defined(__i386__)",
-            "defined(__i386__) || defined(_M_IX86)",
-        )
-        # 3) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
+        # 2) MSVC Debug: foxglove_server.cc exceeds COFF section limit without /bigobj.
         if self.options.with_webviz:
             replace_in_file(
                 self,
@@ -255,7 +252,7 @@ class VLinkConan(ConanFile):
                 "target_compile_options(${PROJECT_NAME} PRIVATE /wd4127)",
                 "target_compile_options(${PROJECT_NAME} PRIVATE /wd4127 /bigobj)",
             )
-        # 4) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
+        # 3) GCC static: propagate -Wl,--allow-multiple-definition from vlink-shm to consumers
         #    (iceoryx_posh + iceoryx_posh_roudi duplicate iox::LoggingComponentPosh::C_NAME).
         if self.options.with_shm and not self.options.shared:
             replace_in_file(
