@@ -468,6 +468,7 @@ class OpenSSLConan(ConanFile):
                     {shared_cflag}
                     {shared_extension}
                     {perlasm_scheme}
+                    {bn_ops}
                 }},
             );
         """)
@@ -475,6 +476,15 @@ class OpenSSLConan(ConanFile):
         perlasm_scheme = ""
         if self._perlasm_scheme:
             perlasm_scheme = f'perlasm_scheme => "{self._perlasm_scheme}",'
+
+        bn_ops = ""
+        if self.settings.os == "Emscripten":
+            # 64-bit bignum limbs, as OpenSSL's linux-x32 target.
+            bn_ops = 'bn_ops => "SIXTY_FOUR_BIT",'
+
+            # L_ENDIAN enables the fast NIST curve reduction in
+            # https://github.com/openssl/openssl/blob/openssl-3.6.5/crypto/bn/bn_nist.c#L294-L300; wasm is little-endian.
+            defines = defines + ["L_ENDIAN"]
 
         defines = '", "'.join(defines)
         defines = 'defines => add("%s"),' % defines if defines else ""
@@ -506,6 +516,7 @@ class OpenSSLConan(ConanFile):
             cxxflags=" ".join(cxxflags),
             defines=defines,
             perlasm_scheme=perlasm_scheme,
+            bn_ops=bn_ops,
             shared_target=shared_target,
             shared_extension=shared_extension,
             shared_cflag=shared_cflag,
