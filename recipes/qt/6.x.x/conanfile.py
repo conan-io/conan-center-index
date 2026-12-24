@@ -2,6 +2,7 @@ import configparser
 import glob
 import os
 import platform
+import re
 import textwrap
 
 from conan import ConanFile
@@ -9,7 +10,7 @@ from conan.tools.apple import is_apple_os
 from conan.tools.build import cross_building, check_min_cppstd, default_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.env import VirtualBuildEnv, Environment
-from conan.tools.files import copy, get, replace_in_file, apply_conandata_patches, save, rm, rmdir, export_conandata_patches
+from conan.tools.files import copy, get, load, replace_in_file, apply_conandata_patches, save, rm, rmdir, export_conandata_patches
 from conan.tools.gnu import PkgConfigDeps
 from conan.tools.microsoft import msvc_runtime_flag, is_msvc
 from conan.tools.scm import Version
@@ -860,6 +861,18 @@ class QtConan(ConanFile):
     def _cmake_qt6_private_file(self, module):
         return os.path.join("lib", "cmake", f"Qt6{module}", f"conan_qt_qt6_{module.lower()}private.cmake")
 
+    @property
+    def _cmake_qt6_test_dirs_file(self):
+        return os.path.join("lib", "cmake", "Qt6Test", "conan_qt_qt6_test_dirs.cmake")
+
+    @property
+    def _cmake_qt6_metatypes_file(self):
+        return os.path.join("lib", "cmake", "Qt6Core", "conan_qt_qt6_metatypes.cmake")
+
+    @property
+    def _cmake_qt6_targets_included_file(self):
+        return os.path.join("lib", "cmake", "Qt6Core", "conan_qt_qt6_targets_included.cmake")
+
     def package(self):
         if self.settings.os == "Macos":
             save(self, ".qmake.stash", "")
@@ -872,10 +885,25 @@ class QtConan(ConanFile):
             if not getattr(self.options, module):
                 rmdir(self, os.path.join(self.package_folder, "licenses", module))
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
+        # Qt's own Qt6<Module>Config.cmake files register the Qt policies (QTPxxxx) that qt_policy() and the
+        # deploy scripts check. CMakeDeps' files replace them below, so keep their registrations.
+        known_policies = set()
+        for config in glob.glob(os.path.join(self.package_folder, "lib", "cmake", "Qt6*", "Qt6*Config.cmake")):
+            known_policies.update(re.findall(r"^(set\(QT_KNOWN_POLICY_QTP\d+ TRUE\))\r?$", load(self, config), re.MULTILINE))
+        save(self, os.path.join(self.package_folder, "lib", "cmake", "Qt6Core", "conan_qt_qt6_policies.cmake"),
+             "".join(f"{line}\n" for line in sorted(known_policies)))
         for mask in ["Find*.cmake", "*Config.cmake", "*-config.cmake"]:
             # Qt6ShaderToolsToolsConfig.cmake: qtquick3d requires it from QT_HOST_PATH when cross building
             rm(self, mask, self.package_folder, recursive=True,
                excludes=["Qt6HostInfoConfig.cmake", "Qt6ShaderToolsToolsConfig.cmake"])
+        # The Qt6<Module>Config.cmake files deleted above set __qt_<Module>_targets_file_included once their
+        # targets exist, and Qt6<Module>ConfigExtras.cmake attaches its finalizers (QML deployment, Android)
+        # only then. Set it for every module whose extras CMakeDeps includes.
+        extras = glob.glob(os.path.join(self.package_folder, "lib", "cmake", "Qt6*", "Qt6*ConfigExtras.cmake"))
+        modules = sorted(os.path.basename(e)[len("Qt6"):-len("ConfigExtras.cmake")] for e in extras)
+        modules = [module for module in modules if module]  # lib/cmake/Qt6/Qt6ConfigExtras.cmake has no guard
+        save(self, os.path.join(self.package_folder, self._cmake_qt6_targets_included_file),
+             "".join(f"set(__qt_{module}_targets_file_included ON)\n" for module in modules))
         rm(self, "*.la*", os.path.join(self.package_folder, "lib"), recursive=True)
         rm(self, "*.pdb*", self.package_folder, recursive=True)
         rm(self, "ensure_pro_file.cmake", self.package_folder, recursive=True)
@@ -1028,6 +1056,35 @@ class QtConan(ConanFile):
 
         _create_private_module("Core", ["Core"])
 
+        # Qt6TestTargets.cmake, replaced by CMakeDeps, gives tests QT_TESTCASE_BUILDDIR and QT_TESTCASE_SOURCEDIR
+        # (QFINDTESTDATA and tests that read files next to their sources need them)
+        save(self, os.path.join(self.package_folder, self._cmake_qt6_test_dirs_file), textwrap.dedent("""\
+            if(TARGET Qt6::Test)
+                set_property(TARGET Qt6::Test APPEND PROPERTY INTERFACE_COMPILE_DEFINITIONS
+                    "$<$<NOT:$<BOOL:$<TARGET_PROPERTY:QT_SKIP_DEFAULT_TESTCASE_DIRS>>>:QT_TESTCASE_BUILDDIR=\\"$<IF:$<BOOL:$<TARGET_PROPERTY:QT_TESTCASE_BUILDDIR>>,$<TARGET_PROPERTY:QT_TESTCASE_BUILDDIR>,$<TARGET_PROPERTY:BINARY_DIR>>\\"$<SEMICOLON>QT_TESTCASE_SOURCEDIR=\\"$<TARGET_PROPERTY:SOURCE_DIR>\\">")
+            endif()
+            """))
+
+        # Qt's own target files list each module's metatypes JSON as an interface source, which
+        # qmltyperegistrar reads as foreign types; the CMakeDeps-generated targets do not
+        save(self, os.path.join(self.package_folder, self._cmake_qt6_metatypes_file), textwrap.dedent("""\
+            get_property(_conan_qt_targets DIRECTORY PROPERTY IMPORTED_TARGETS)
+            foreach(_conan_qt_target IN LISTS _conan_qt_targets)
+                if(NOT _conan_qt_target MATCHES "^Qt6::(.+)$")
+                    continue()
+                endif()
+                string(TOLOWER "${CMAKE_MATCH_1}" _conan_qt_module)
+                get_filename_component(_conan_qt_file
+                    "${CMAKE_CURRENT_LIST_DIR}/../../../metatypes/qt6${_conan_qt_module}_metatypes.json" ABSOLUTE)
+                get_target_property(_conan_qt_done ${_conan_qt_target} _conan_qt_metatypes)
+                if(EXISTS "${_conan_qt_file}" AND NOT _conan_qt_done)
+                    set_property(TARGET ${_conan_qt_target} APPEND PROPERTY INTERFACE_SOURCES
+                        "$<$<BOOL:$<TARGET_PROPERTY:QT_CONSUMES_METATYPES>>:${_conan_qt_file}>")
+                    set_property(TARGET ${_conan_qt_target} PROPERTY _conan_qt_metatypes TRUE)
+                endif()
+            endforeach()
+            """))
+
         if self.options.gui:
             _create_private_module("Gui", ["CorePrivate", "Gui"])
 
@@ -1036,11 +1093,6 @@ class QtConan(ConanFile):
 
         if self.options.qtdeclarative:
             _create_private_module("Qml", ["CorePrivate", "Qml"])
-            save(self, os.path.join(self.package_folder, "lib", "cmake", "Qt6Qml", "conan_qt_qt6_policies.cmake"), textwrap.dedent("""\
-                    set(QT_KNOWN_POLICY_QTP0001 TRUE)
-                    set(QT_KNOWN_POLICY_QTP0004 TRUE)
-                    set(QT_KNOWN_POLICY_QTP0005 TRUE)
-                    """))
             if self.options.gui and self.options.qtshadertools:
                 _create_private_module("Quick", ["CorePrivate", "GuiPrivate", "QmlPrivate", "Quick"])
 
@@ -1190,6 +1242,7 @@ class QtConan(ConanFile):
             core_reqs.append("openssl::openssl") # used by QCryptographicHash
 
         _create_module("Core", core_reqs)
+        _add_build_module("qtCore", self._cmake_qt6_metatypes_file)
         pkg_config_vars = [
             "bindir=${prefix}/bin",
             "libexecdir=${prefix}/libexec",
@@ -1359,6 +1412,7 @@ class QtConan(ConanFile):
         _create_module("Network", networkReqs)
         _create_module("Sql", [])
         _create_module("Test", [])
+        _add_build_module("qtTest", self._cmake_qt6_test_dirs_file)
         if self.options.widgets:
             _create_module("Widgets", ["Gui"])
             _add_build_module("qtWidgets", self._cmake_qt6_private_file("Widgets"))
@@ -1714,6 +1768,8 @@ class QtConan(ConanFile):
             _add_build_module("qtPlatform", self._cmake_platform_target_setup_file)
 
         self.cpp_info.components["qtCore"].builddirs.append(os.path.join("bin"))
+        # before every Qt6<Module>ConfigExtras.cmake, which the loop below adds
+        _add_build_module("qtCore", self._cmake_qt6_targets_included_file)
         _add_build_module("qtCore", self._cmake_executables_file)
         _add_build_module("qtCore", self._cmake_qt6_private_file("Core"))
         if self.settings.os in ["Windows", "iOS"]:
@@ -1772,10 +1828,7 @@ class QtConan(ConanFile):
                     self.cpp_info.components[component].exelinkflags.extend(obj_files)
                     self.cpp_info.components[component].sharedlinkflags.extend(obj_files)
 
-        build_modules_list = []
-
-        if self.options.qtdeclarative:
-            build_modules_list.append(os.path.join(self.package_folder, "lib", "cmake", "Qt6Qml", "conan_qt_qt6_policies.cmake"))
+        build_modules_list = [os.path.join(self.package_folder, "lib", "cmake", "Qt6Core", "conan_qt_qt6_policies.cmake")]
 
         def _add_build_modules_for_component(component):
             for req in self.cpp_info.components[component].requires:
