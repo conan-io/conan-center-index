@@ -1,4 +1,7 @@
 sources:
+  "1.4.2":
+    url: "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz"
+    sha256: "2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d"
   "1.4.1":
     url: "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.1.tar.gz"
     sha256: "d4aea31a4becb3273ba7968221be2e48148ba05eb8a68d14e671963e17785648"
@@ -6,6 +9,13 @@ sources:
     url: "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.3.0.tar.gz"
     sha256: "0a545e953cc049bf5bcf4ee467306a2f113a75110edf59e61248873101cd26c1"
 patches:
+  "1.4.2":
+    - patch_file: patches/1.4.2-0001-disable-developer-only-codepaths.patch
+      patch_description: "disable compiler options for develop"
+      patch_type: "portability"
+    - patch_file: patches/1.4.2-0002-clang-cl-merge-libs.patch
+      patch_description: "ensure the MSVC options are passed when using clang-cl"
+      patch_type: "portability"
   "1.4.1":
     - patch_file: patches/1.4.1-0001-disable-developer-only-codepaths.patch
       patch_description: "disable compiler options for develop"
