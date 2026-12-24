@@ -1186,8 +1186,16 @@ class QtConan(ConanFile):
             core_reqs.append("zstd::zstd")
         if self.options.with_glib:
             core_reqs.append("glib::glib")
-        if self.options.openssl:
-            core_reqs.append("openssl::openssl") # used by QCryptographicHash
+        # A shared openssl is loaded at runtime by the TLS plugin (INPUT_openssl=runtime, see generate()):
+        # only a linked OpenSSL >= 3 is a link dependency of Qt
+        # https://github.com/qt/qtbase/blob/v6.12.1/configure.cmake#L1188-L1210
+        openssl_linked = (self.options.openssl and not self.dependencies["openssl"].options.shared
+                          and Version(self.dependencies["openssl"].ref.version) >= "3.0.0")
+        # QCryptographicHash uses OpenSSL with openssl-hash, AUTODETECT OFF before 6.12
+        # https://github.com/qt/qtbase/blob/v6.12.1/src/corelib/configure.cmake#L1360-L1364
+        # https://github.com/qt/qtbase/blob/v6.12.1/src/corelib/CMakeLists.txt#L1034-L1037
+        if openssl_linked and Version(self.version) >= "6.12.0":
+            core_reqs.append("openssl::openssl")
 
         _create_module("Core", core_reqs)
         pkg_config_vars = [
@@ -1350,7 +1358,9 @@ class QtConan(ConanFile):
             else:
                 self.cpp_info.components["qtQODBCDriverPlugin"].system_libs.append("odbc32")
         networkReqs = []
-        if self.options.openssl:
+        # https://github.com/qt/qtbase/blob/v6.12.1/src/network/CMakeLists.txt#L359-L362
+        # https://github.com/qt/qtbase/blob/v6.12.1/src/plugins/tls/openssl/CMakeLists.txt#L60-L65
+        if openssl_linked:
             networkReqs.append("openssl::openssl")
         if self.options.with_brotli:
             networkReqs.append("brotli::brotli")
