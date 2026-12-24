@@ -38,14 +38,18 @@ class SimdutfConan(ConanFile):
     def layout(self):
         cmake_layout(self, src_folder="src")
 
+    @property
+    def _min_cxx_standard(self):
+        return 17 if Version(self.version) >= "9.0" else 11
+
     def validate(self):
-        check_min_cppstd(self, 17 if Version(self.version) >= "9.0" else 11)
+        check_min_cppstd(self, self._min_cxx_standard)
         if self.settings.compiler == "gcc" and Version(self.settings.compiler.version) < "9.0":
             raise ConanInvalidConfiguration(f"{self.ref} doesn't support gcc < 9.")
         if self.settings.compiler == "gcc" and self.settings.build_type == "Debug" and \
             Version(self.settings.compiler.version) < "10.0":
             raise ConanInvalidConfiguration(f"{self.ref} doesn't support gcc < 10 with debug build")
-    
+
     def build_requirements(self):
         self.tool_requires("cmake/[>=3.18]")
 
@@ -55,6 +59,9 @@ class SimdutfConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.variables["SIMDUTF_BENCHMARKS"] = False
+        tc.variables["SIMDUTF_CXX_STANDARD"] = (
+            self.settings.compiler.get_safe("cppstd", str(self._min_cxx_standard)).replace("gnu", "")
+        )
         tc.variables["SIMDUTF_TESTS"] = False
         if self.settings.compiler == "gcc" and Version(self.settings.compiler.version) == "8":
             tc.variables["CMAKE_CXX_FLAGS"] = " -mavx512f"
