@@ -1,0 +1,8 @@
+--- a/libfaac/quantize.c
++++ b/libfaac/quantize.c
+@@ -36,4 +36,4 @@
+-#ifdef _MSC_VER
++#if defined(_MSC_VER) && (defined(_M_IX86) || defined(_M_X64))
+ # include <immintrin.h>
+ # include <intrin.h>
+ # define __SSE2__

@@ -78,8 +78,8 @@ class FaacConan(ConanFile):
 
     def validate(self):
         if is_msvc(self):
-            if self.settings.arch not in ["x86", "x86_64"]:
-                raise ConanInvalidConfiguration(f"{self.ref} only supports x86 and x86_64 with Visual Studio")
+            if self.settings.arch not in ["x86", "x86_64", "armv8"]:
+                raise ConanInvalidConfiguration(f"{self.ref} only supports x86, x86_64 and armv8 with Visual Studio")
             if self.options.drm and not self.options.shared:
                 raise ConanInvalidConfiguration(f"{self.ref} with drm support can't be built as static with Visual Studio")
         if self.options.get_safe("with_mp4"):
