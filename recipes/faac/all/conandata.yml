@@ -14,3 +14,6 @@ patches:
     - patch_file: "patches/1.30-0003-relax-windows-sdk.patch"
       patch_description: "Don't constrain Windows SDK"
       patch_type: "portability"
+    - patch_file: "patches/1.30-0004-guard-msvc-sse2.patch"
+      patch_description: "Only enable MSVC SSE2 intrinsics on x86 and x86_64"
+      patch_type: "portability"
