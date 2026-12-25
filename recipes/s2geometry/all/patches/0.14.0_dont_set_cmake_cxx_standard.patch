@@ -1,0 +1,14 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -26,8 +26,8 @@
+ # end up defined differently.  There is probably a better way to achieve
+ # this than assuming what absl used.  We require at least C++17.
+ # Using CACHE allows the user to override the default.
+-set(CMAKE_CXX_STANDARD 17 CACHE STRING "The C++ standard to build with")
+-set(CMAKE_CXX_STANDARD_REQUIRED ON)
++# set(CMAKE_CXX_STANDARD 17 CACHE STRING "The C++ standard to build with")
++# set(CMAKE_CXX_STANDARD_REQUIRED ON)
+ # No compiler-specific extensions, i.e. -std=c++17, not -std=gnu++17.
+ set(CMAKE_CXX_EXTENSIONS OFF)
+ 
