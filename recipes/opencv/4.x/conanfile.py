@@ -1591,10 +1591,10 @@ class OpenCVConan(ConanFile):
                 self.cpp_info.components["opencv_world"].resdirs = ["res"]
                 if self.settings.os != "Windows":
                     self.cpp_info.components["opencv_world"].includedirs.append(os.path.join("include", "opencv4"))
-                world_requires = set()
+                world_requires = []
                 world_requires_exclude = set()
-                world_system_libs = set()
-                world_frameworks = set()
+                world_system_libs = []
+                world_frameworks = []
 
             for module, values in modules.items():
                 if not values.get("is_built"):
@@ -1620,10 +1620,10 @@ class OpenCVConan(ConanFile):
 
                 if self.options.world and values.get("is_part_of_world", True):
                     self.cpp_info.components[conan_component].requires = ["opencv_world"]
-                    world_requires.update(module_requires)
+                    world_requires.extend(module_requires)
                     world_requires_exclude.add(conan_component)
-                    world_system_libs.update(module_system_libs)
-                    world_frameworks.update(module_frameworks)
+                    world_system_libs.extend(module_system_libs)
+                    world_frameworks.extend(module_frameworks)
                 else:
                     self.cpp_info.components[conan_component].libs = get_libs(module)
                     self.cpp_info.components[conan_component].requires = module_requires
@@ -1638,9 +1638,10 @@ class OpenCVConan(ConanFile):
                     self.cpp_info.components[conan_component_alias].libdirs = []
 
             if self.options.world:
-                self.cpp_info.components["opencv_world"].requires = list(world_requires - world_requires_exclude)
-                self.cpp_info.components["opencv_world"].system_libs = list(world_system_libs)
-                self.cpp_info.components["opencv_world"].frameworks = list(world_frameworks)
+                world = self.cpp_info.components["opencv_world"]
+                world.requires = [req for req in dict.fromkeys(world_requires) if req not in world_requires_exclude]
+                world.system_libs = list(dict.fromkeys(world_system_libs))
+                world.frameworks = list(dict.fromkeys(world_frameworks))
 
         self.cpp_info.set_property("cmake_file_name", "OpenCV")
         self.cpp_info.set_property("cmake_build_modules", [self._module_vars_rel_path])
