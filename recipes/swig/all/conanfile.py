@@ -19,7 +19,7 @@ class SwigConan(ConanFile):
     homepage = "http://www.swig.org"
     topics = ("python", "java", "wrapper")
 
-    package_type = "static-library"
+    package_type = "application"
     settings = "os", "arch", "compiler", "build_type"
 
     @property
