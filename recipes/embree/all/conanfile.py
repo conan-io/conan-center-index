@@ -116,9 +116,7 @@ class EmbreeConan(ConanFile):
         if not self.options.shared:
             self.cpp_info.libs.extend(["sys", "math", "simd", "lexers", "tasking"])
             if self._has_sse_avx:
-                self.cpp_info.libs.extend(["embree_sse42", "embree_avx", "embree_avx2"])
-                if not is_msvc(self):
-                    self.cpp_info.libs.append("embree_avx512")
+                self.cpp_info.libs.extend(["embree_sse42", "embree_avx", "embree_avx2", "embree_avx512"])
             if self._has_neon:
                 self.cpp_info.libs.extend(["embree_avx2"])
 
