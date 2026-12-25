@@ -44,7 +44,8 @@ class OpenvinoConan(ConanFile):
         "enable_tf_frontend": [True, False],
         "enable_tf_lite_frontend": [True, False],
         "enable_paddle_frontend": [True, False],
-        "enable_pytorch_frontend": [True, False]
+        "enable_pytorch_frontend": [True, False],
+        "enable_gguf_frontend": [True, False],
     }
     default_options = {
         "shared": False,
@@ -62,7 +63,8 @@ class OpenvinoConan(ConanFile):
         "enable_tf_frontend": True,
         "enable_tf_lite_frontend": True,
         "enable_paddle_frontend": True,
-        "enable_pytorch_frontend": True
+        "enable_pytorch_frontend": True,
+        "enable_gguf_frontend": True,
     }
 
     @property
@@ -97,7 +99,7 @@ class OpenvinoConan(ConanFile):
 
     @property
     def _npu_option_available(self):
-        return self.settings.os in ["Linux", "Windows"] and self._target_x86_64 and Version(self.version) >= "2024.1.0"
+        return self.settings.os in ["Linux", "Windows"] and self._target_x86_64
 
     @property
     def _gpu_option_available(self):
@@ -113,9 +115,10 @@ class OpenvinoConan(ConanFile):
             destination=f"{self.source_folder}/src/plugins/intel_cpu/thirdparty/ComputeLibrary")
         get(self, **self.conan_data["sources"][self.version]["onednn_gpu"], strip_root=True,
             destination=f"{self.source_folder}/src/plugins/intel_gpu/thirdparty/onednn_gpu")
-        if Version(self.version) >= "2025.1.0":
-            get(self, **self.conan_data["sources"][self.version]["arm_kleidiai"], strip_root=True,
-                destination=f"{self.source_folder}/src/plugins/intel_cpu/thirdparty/kleidiai")
+        get(self, **self.conan_data["sources"][self.version]["arm_kleidiai"], strip_root=True,
+            destination=f"{self.source_folder}/src/plugins/intel_cpu/thirdparty/kleidiai")
+        get(self, **self.conan_data["sources"][self.version]["tern_ocl"], strip_root=True,
+            destination=f"{self.source_folder}/src/plugins/intel_gpu/thirdparty/TernOCL")
         rmdir(self, f"{self.source_folder}/src/plugins/intel_gpu/thirdparty/rapidjson")
         apply_conandata_patches(self)
 
@@ -150,20 +153,15 @@ class OpenvinoConan(ConanFile):
     def requirements(self):
         self.requires("onetbb/[>=2021.10.0 <2024]")
         self.requires("pugixml/1.14")
-        if Version(self.version) >= "2025.1.0":
-                self.requires("nlohmann_json/3.11.3")
+        self.requires("nlohmann_json/3.11.3")
         if self._target_x86_64:
             self.requires("xbyak/6.73")
         if self.options.get_safe("enable_gpu"):
             self.requires("opencl-icd-loader/2023.04.17")
             self.requires("rapidjson/cci.20220822")
-            if Version(self.version) >= "2026.1.0":
-                self.requires("level-zero/1.36.0")
+            self.requires("level-zero/1.36.0")
         if self._protobuf_required:
-            if Version(self.version) >= "2026.1.0":
-                self.requires("protobuf/[>=4.25.3 <7]")
-            else:
-                self.requires("protobuf/3.21.12")
+            self.requires("protobuf/[>=4.25.3 <7]")
         if self.options.enable_tf_frontend:
             self.requires("snappy/1.1.10")
         if self.options.enable_onnx_frontend:
@@ -176,7 +174,7 @@ class OpenvinoConan(ConanFile):
 
     def generate(self):
         deps = CMakeDeps(self)
-        if self.options.get_safe("enable_gpu") and Version(self.version) >= "2026.1.0":
+        if self.options.get_safe("enable_gpu"):
             # patches/2026.1.0-system-deps.patch turns the pkg_search_module
             # call into find_package(level-zero) and drops the inline alias/
             # message block, so CMakeDeps must provide both LevelZero::LevelZero
@@ -191,11 +189,7 @@ class OpenvinoConan(ConanFile):
         toolchain.cache_variables["ENABLE_INTEL_CPU"] = self.options.enable_cpu
         if self._gpu_option_available:
             toolchain.cache_variables["ENABLE_INTEL_GPU"] = self.options.enable_gpu
-            toolchain.cache_variables["ENABLE_ONEDNN_FOR_GPU"] = (
-                Version(self.version) >= "2024.4.0" and self.options.enable_gpu
-                or not self.options.enable_cpu
-                or self.options.shared
-            )
+            toolchain.cache_variables["ENABLE_ONEDNN_FOR_GPU"] = self.options.enable_gpu
         if self._npu_option_available:
             toolchain.cache_variables["ENABLE_INTEL_NPU"] = False
         # SW plugins
@@ -210,8 +204,8 @@ class OpenvinoConan(ConanFile):
         toolchain.cache_variables["ENABLE_OV_TF_LITE_FRONTEND"] = self.options.enable_tf_lite_frontend
         toolchain.cache_variables["ENABLE_OV_ONNX_FRONTEND"] = self.options.enable_onnx_frontend
         toolchain.cache_variables["ENABLE_OV_PYTORCH_FRONTEND"] = self.options.enable_pytorch_frontend
-        if Version(self.version) >= "2024.3.0":
-            toolchain.cache_variables["ENABLE_OV_JAX_FRONTEND"] = False
+        toolchain.cache_variables["ENABLE_OV_GGUF_FRONTEND"] = self.options.enable_gguf_frontend
+        toolchain.cache_variables["ENABLE_OV_JAX_FRONTEND"] = False
         # Dependencies
         toolchain.cache_variables["ENABLE_SYSTEM_TBB"] = True
         toolchain.cache_variables["ENABLE_TBBBIND_2_5"] = False
@@ -224,8 +218,7 @@ class OpenvinoConan(ConanFile):
             toolchain.cache_variables["ENABLE_SYSTEM_FLATBUFFERS"] = True
         if self.options.get_safe("enable_gpu"):
             toolchain.cache_variables["ENABLE_SYSTEM_OPENCL"] = True
-            if Version(self.version) >= "2026.1.0":
-                toolchain.cache_variables["ENABLE_SYSTEM_LEVEL_ZERO"] = True
+            toolchain.cache_variables["ENABLE_SYSTEM_LEVEL_ZERO"] = True
         # misc
         toolchain.cache_variables["BUILD_SHARED_LIBS"] = self.options.shared
         toolchain.cache_variables["CPACK_GENERATOR"] = "CONAN"
@@ -237,12 +230,12 @@ class OpenvinoConan(ConanFile):
         toolchain.cache_variables["ENABLE_NCC_STYLE"] = False
         toolchain.cache_variables["ENABLE_SAMPLES"] = False
         toolchain.cache_variables["ENABLE_TEMPLATE"] = False
-        if self.settings.os == "Macos" and Version(self.version) >= "2025.3.0":
+        if self.settings.os == "Macos":
             toolchain.cache_variables["OV_FORCE_ADHOC_SIGN"] = True
         toolchain.generate()
 
     def validate_build(self):
-        min_cppstd = "17" if Version(self.version) >= "2025.0.0" else "11"
+        min_cppstd = "17"
         check_min_cppstd(self, min_cppstd)
 
         # OpenVINO has unresolved symbols, when clang is used with libc++
@@ -258,15 +251,6 @@ class OpenvinoConan(ConanFile):
         # Failing on Conan Center CI due to memory usage
         if os.getenv("CONAN_CENTER_BUILD_SERVICE") and self.settings.build_type == "Debug":
             raise ConanInvalidConfiguration(f"{self.ref} does not support Debug build type on Conan Center CI")
-
-    def validate(self):
-        if (self.options.get_safe("enable_gpu") and self.options.enable_cpu
-                and Version(self.version) < "2024.4.0" and not self.options.shared):
-            # GPU and CPU plugins cannot be simultaneously built statically, because they use different oneDNN versions
-            self.output.warning(f"{self.name} recipe builds GPU plugin without oneDNN (dGPU) support during static build, "
-                                "because CPU plugin compiled with different oneDNN version may cause ODR violation. "
-                                "To enable oneDNN support for GPU plugin, please, either use shared build configuration "
-                                "or disable CPU plugin by setting 'enable_cpu' option to False.")
 
     def build(self):
         cmake = CMake(self)
@@ -293,8 +277,7 @@ class OpenvinoConan(ConanFile):
         openvino_runtime = self.cpp_info.components["Runtime"]
         openvino_runtime.set_property("cmake_target_name", "openvino::runtime")
         openvino_runtime.requires = ["onetbb::libtbb", "pugixml::pugixml"]
-        if Version(self.version) >= "2025.1.0":
-            openvino_runtime.requires.append("nlohmann_json::nlohmann_json")
+        openvino_runtime.requires.append("nlohmann_json::nlohmann_json")
         openvino_runtime.libs = [f"openvino{lib_suffix}"]
         if self._target_x86_64:
             openvino_runtime.requires.append("xbyak::xbyak")
@@ -309,12 +292,10 @@ class OpenvinoConan(ConanFile):
             if self.options.enable_cpu:
                 openvino_runtime.libs.append(f"openvino_arm_cpu_plugin{lib_suffix}" if self._target_arm else f"openvino_intel_cpu_plugin{lib_suffix}")
                 openvino_runtime.libs.extend([f"openvino_onednn_cpu{lib_suffix}", f"openvino_snippets{lib_suffix}", f"mlas{lib_suffix}"])
-                if Version(self.version) >= "2025.4.0":
-                    openvino_runtime.libs.append(f"openvino_xml_util{lib_suffix}")
+                openvino_runtime.libs.append(f"openvino_xml_util{lib_suffix}")
                 if self._target_arm:
                     openvino_runtime.libs.append("arm_compute-static")
-                    if Version(self.version) >= "2025.1.0":
-                        openvino_runtime.libs.append(f"kleidiai{lib_suffix}")
+                    openvino_runtime.libs.append(f"kleidiai{lib_suffix}")
             if self.options.get_safe("enable_gpu"):
                 openvino_runtime.libs.extend([
                     f"openvino_intel_gpu_plugin{lib_suffix}",
@@ -322,8 +303,7 @@ class OpenvinoConan(ConanFile):
                     f"openvino_intel_gpu_runtime{lib_suffix}",
                     f"openvino_intel_gpu_kernels{lib_suffix}"
                 ])
-                if not self.options.enable_cpu or Version(self.version) >= "2024.4.0":
-                    openvino_runtime.libs.append(f"openvino_onednn_gpu{lib_suffix}")
+                openvino_runtime.libs.append(f"openvino_onednn_gpu{lib_suffix}")
             # SW plugins
             if self.options.enable_auto:
                 openvino_runtime.libs.append(f"openvino_auto_plugin{lib_suffix}")
@@ -350,6 +330,8 @@ class OpenvinoConan(ConanFile):
                 openvino_runtime.requires.append("protobuf::libprotobuf")
             if self.options.enable_pytorch_frontend:
                 openvino_runtime.libs.append(f"openvino_pytorch_frontend{lib_suffix}")
+            if self.options.enable_gguf_frontend:
+                openvino_runtime.libs.append(f"openvino_gguf_frontend{lib_suffix}")
             # Common private dependencies should go last, because they satisfy dependencies for all other libraries
             openvino_runtime.libs.extend([
                 f"openvino_reference{lib_suffix}",
@@ -358,10 +340,8 @@ class OpenvinoConan(ConanFile):
                 # utils goes last since all others depend on it
                 f"openvino_util{lib_suffix}"
             ])
-            if Version(self.version) >= "2026.1.0":
-                openvino_runtime.libs.append(f"openvino_shutdown{lib_suffix}")
-            if Version(self.version) >= "2025.1.0":
-                openvino_runtime.libs.append(f"openvino_common_translators{lib_suffix}")
+            openvino_runtime.libs.append(f"openvino_shutdown{lib_suffix}")
+            openvino_runtime.libs.append(f"openvino_common_translators{lib_suffix}")
             # set 'openvino' once again for transformations objects files (cyclic dependency)
             # openvino_runtime.libs.append("openvino")
             full_openvino_lib_path = os.path.join(self.package_folder, "lib", f"openvino{lib_suffix}.lib").replace("\\", "/") if self.settings.os == "Windows" else \
@@ -373,8 +353,7 @@ class OpenvinoConan(ConanFile):
             openvino_runtime.requires.extend(["opencl-icd-loader::opencl-icd-loader", "rapidjson::rapidjson"])
             if self.settings.os == "Windows":
                 openvino_runtime.system_libs.append("setupapi")
-            if Version(self.version) >= "2026.1.0":
-                openvino_runtime.requires.append("level-zero::level-zero")
+            openvino_runtime.requires.append("level-zero::level-zero")
 
         openvino_runtime_c = self.cpp_info.components["Runtime_C"]
         openvino_runtime_c.set_property("cmake_target_name", "openvino::runtime::c")
@@ -410,3 +389,9 @@ class OpenvinoConan(ConanFile):
             openvino_tensorflow_lite.set_property("cmake_target_name", "openvino::frontend::tensorflow_lite")
             openvino_tensorflow_lite.libs = [f"openvino_tensorflow_lite_frontend{lib_suffix}"]
             openvino_tensorflow_lite.requires = ["Runtime", "flatbuffers::flatbuffers"]
+
+        if self.options.enable_gguf_frontend:
+            openvino_gguf = self.cpp_info.components["GGUF"]
+            openvino_gguf.set_property("cmake_target_name", "openvino::frontend::gguf")
+            openvino_gguf.libs = [f"openvino_gguf_frontend{lib_suffix}"]
+            openvino_gguf.requires = ["Runtime"]
