@@ -6,6 +6,7 @@ from conan.tools.gnu import PkgConfigDeps
 from conan.tools.layout import basic_layout
 from conan.tools.meson import Meson, MesonToolchain
 from conan.tools.microsoft import is_msvc
+from conan.tools.scm import Version
 import os
 import shutil
 
@@ -105,6 +106,13 @@ class GLibConan(ConanFile):
             tc.project_options["xattr"] = "false"
         tc.project_options["tests"] = "false"
         tc.project_options["libelf"] = "enabled" if self.options.get_safe("with_elf") else "disabled"
+        if Version(self.version) >= "2.79":
+            # These are "auto" features that are enabled automatically when found on the host.
+            # GLib itself documents that introspection must be disabled when bootstrapping, because
+            # gobject-introspection depends on GLib (circular dependency).
+            # https://docs.gtk.org/glib/building.html#dependencies
+            for feature in ("introspection", "sysprof", "dtrace", "systemtap", "man-pages"):
+                tc.project_options[feature] = "disabled"
 
         if self.settings.os == "Neutrino":
             tc.cross_build["host"]["system"] = "qnx"
