@@ -51,7 +51,7 @@ class SdbusCppConan(ConanFile):
 
     def requirements(self):
         if self._with_sdbus == "systemd":
-            self.requires("libsystemd/255.2")
+            self.requires("libsystemd/[>=239]")
         elif self._with_sdbus == "basu":
             self.requires("basu/0.2.1")
         if self.options.with_code_gen:
@@ -63,7 +63,6 @@ class SdbusCppConan(ConanFile):
         if self.settings.os not in ["Linux", "FreeBSD"]:
             raise ConanInvalidConfiguration(
                 f"{self.ref} does not support {self.settings.os}")
-
         check_min_cppstd(self, 20)
 
     def build_requirements(self):
