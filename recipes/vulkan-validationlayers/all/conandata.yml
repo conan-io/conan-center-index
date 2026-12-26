@@ -1,4 +1,7 @@
 sources:
+  "1.4.370.0":
+    url: "https://github.com/KhronosGroup/Vulkan-ValidationLayers/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz"
+    sha256: "76ee203b7db24865076ad173d1a20246efa8b3373f9a8c33e3cdc7e601bcb072"
   "1.4.357.0":
     url: "https://github.com/KhronosGroup/Vulkan-ValidationLayers/archive/refs/tags/vulkan-sdk-1.4.357.0.tar.gz"
     sha256: "73180b11992a3554e97ebc18e6bf2b45ff9790ded9d87fc526c7bab865d1303f"
