@@ -1,4 +1,6 @@
 versions:
+  "1.46":
+    folder: all
   "1.45":
     folder: all
   "1.33":
