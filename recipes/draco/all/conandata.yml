@@ -1,4 +1,7 @@
 sources:
+  "1.5.9":
+    url: "https://github.com/google/draco/archive/refs/tags/1.5.9.tar.gz"
+    sha256: "5b84e0e212ccc7b03ace681760a65a66fe2481a5f54df65154cfc8f0cbb87148"
   "1.5.7":
     url: "https://github.com/google/draco/archive/refs/tags/1.5.7.tar.gz"
     sha256: "bf6b105b79223eab2b86795363dfe5e5356050006a96521477973aba8f036fe1"
