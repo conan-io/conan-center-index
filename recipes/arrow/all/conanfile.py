@@ -216,7 +216,7 @@ class ArrowConan(ConanFile):
         if self.options.with_orc:
             self.requires("orc/2.0.0")
         if Version(self.version) >= "26.0.0":
-            self.requires("uriparser/0.9.8")
+            self.requires("uriparser/[>=0.9.6 <2]")
         if self._requires_simdjson():
             self.requires("simdjson/[>=4.6 <5]")
 
