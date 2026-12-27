@@ -1996,6 +1996,10 @@ class BoostConan(ConanFile):
                 if module == "numpy" and not set(module_libraries).intersection(all_detected_libraries):
                     continue
 
+                # b2 builds boost_cobalt_io_ssl only when OpenSSL is detected, otherwise b2 silently skips it
+                if module == "cobalt_io_ssl" and not set(module_libraries).intersection(all_detected_libraries):
+                    continue
+
                 all_expected_libraries = all_expected_libraries.union(module_libraries)
                 if set(module_libraries).difference(all_detected_libraries):
                     incomplete_components.append(module)
