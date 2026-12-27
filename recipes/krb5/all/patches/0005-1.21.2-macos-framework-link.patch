@@ -1,0 +1,36 @@
+Add MACOS_FRAMEWORK to static link flags
+
+https://github.com/krb5/krb5/commit/9a27137bfa04f9ae79b19cce7cdb05680dfe844e
+
+diff --git a/src/build-tools/mit-krb5.pc.in b/src/build-tools/mit-krb5.pc.in
+index fdc5577..e5fde40 100644
+--- a/src/build-tools/mit-krb5.pc.in
++++ b/src/build-tools/mit-krb5.pc.in
+@@ -12,4 +12,4 @@ Description: An implementation of Kerberos network authentication
+ Version: @KRB5_VERSION@
+ Cflags: -I${includedir}
+ Libs: -L${libdir} -lkrb5 -lk5crypto @COM_ERR_LIB@
+-Libs.private: -lkrb5support
++Libs.private: -lkrb5support @MACOS_FRAMEWORK@ @LIBS@ @DL_LIB@
+diff --git a/src/config/pre.in b/src/config/pre.in
+index a0c60c7..2a8b3b6 100644
+--- a/src/config/pre.in
++++ b/src/config/pre.in
+@@ -371,6 +371,8 @@ CMOCKA_LIBS	= @CMOCKA_LIBS@
+ LDAP_LIBS	= @LDAP_LIBS@
+ LMDB_LIBS	= @LMDB_LIBS@
+ 
++MACOS_FRAMEWORK = @MACOS_FRAMEWORK@
++
+ KRB5_LIB			= -lkrb5
+ K5CRYPTO_LIB			= -lk5crypto
+ GSS_KRB5_LIB			= -lgssapi_krb5
+@@ -379,7 +381,7 @@ SUPPORT_LIB			= -l$(SUPPORT_LIBNAME)
+ # HESIOD_LIBS is -lhesiod...
+ HESIOD_LIBS	= @HESIOD_LIBS@
+ 
+-KRB5_BASE_LIBS	= $(KRB5_LIB) $(K5CRYPTO_LIB) $(COM_ERR_LIB) $(SUPPORT_LIB) $(GEN_LIB) $(LIBS) $(DL_LIB)
++KRB5_BASE_LIBS	= $(KRB5_LIB) $(K5CRYPTO_LIB) $(COM_ERR_LIB) $(SUPPORT_LIB) $(GEN_LIB) $(MACOS_FRAMEWORK) $(LIBS) $(DL_LIB)
+ KDB5_LIBS	= $(KDB5_LIB) $(GSSRPC_LIBS)
+ GSS_LIBS	= $(GSS_KRB5_LIB)
+ # needs fixing if ever used on macOS!
