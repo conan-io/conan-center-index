@@ -125,6 +125,9 @@ class OpenSSLConan(ConanFile):
             self.options.rm_safe("enable_capieng")
         else:
             self.options.rm_safe("fPIC")
+        if self.settings.arch == "arm64ec":
+            # OpenSSL's AArch64 assembly uses registers reserved by the ARM64EC ABI: always no-asm
+            self.options.rm_safe("no_asm")
 
     def configure(self):
         if self.options.shared:
@@ -163,7 +166,7 @@ class OpenSSLConan(ConanFile):
         if self.settings_build.os == "Windows":
             if self.conf.get("user.openssl:windows_use_jom", False):
                 self.tool_requires("jom/[*]")
-            if not self.options.no_asm and self.settings.arch in ["x86", "x86_64"]:
+            if not self.options.get_safe("no_asm") and self.settings.arch in ["x86", "x86_64"]:
                 self.tool_requires("nasm/2.16.01")
             if self._use_nmake:
                 self.tool_requires("strawberryperl/5.32.1.1")
@@ -298,6 +301,10 @@ class OpenSSLConan(ConanFile):
             "Windows-x86_64-Visual Studio": "VC-WIN64A",
             "Windows-armv7-Visual Studio": "VC-WIN32-ARM",
             "Windows-armv8-Visual Studio": "VC-WIN64-CLANGASM-ARM",
+            # No upstream ARM64EC target (openssl/openssl#16482): build the armv8 target with
+            # no-asm. Not VC-WIN64-ARM: it is a OneCore target whose ex_libs override
+            # drops the zlib library from the link line.
+            "Windows-arm64ec-Visual Studio": "VC-WIN64-CLANGASM-ARM",
             "Windows-*-Visual Studio": "VC-noCE-common",
             "Windows-ia64-clang": "VC-WIN64I",  # Itanium
             "Windows-x86-clang": "VC-WIN32",
@@ -404,6 +411,9 @@ class OpenSSLConan(ConanFile):
         if self.settings.os == "Neutrino":
             args.append("no-asm -lsocket -latomic")
 
+        if self.settings.arch == "arm64ec":
+            args.append("no-asm")
+
         if not self.options.no_zlib:
             zlib_cpp_info = self.dependencies["zlib"].cpp_info.aggregated_components()
             include_path = self._adjust_path(zlib_cpp_info.includedirs[0])
@@ -440,6 +450,10 @@ class OpenSSLConan(ConanFile):
 
     def generate(self):
         tc = AutotoolsToolchain(self)
+        if self._use_nmake:
+            # LDFLAGS from the environment replaces OpenSSL's default "/nologo /debug"; keep /debug,
+            # otherwise no .pdb files are produced and the install step fails copying them
+            tc.extra_ldflags.extend(["/nologo", "/debug"])
         env = tc.environment()
         env.define_path("PERL", self._perl)
         if self.settings.compiler == "apple-clang":
