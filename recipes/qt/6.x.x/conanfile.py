@@ -469,6 +469,7 @@ class QtConan(ConanFile):
         tc = CMakeDeps(self)
         tc.set_property("libb2", "cmake_file_name", "Libb2")
         tc.set_property("libb2", "cmake_target_name", "Libb2::Libb2")
+        tc.set_property("libb2", "cmake_find_mode", "module")
         tc.set_property("libdrm", "cmake_file_name", "Libdrm")
         tc.set_property("libdrm::libdrm_libdrm", "cmake_target_name", "Libdrm::Libdrm")
         tc.set_property("wayland", "cmake_file_name", "Wayland")
@@ -723,7 +724,7 @@ class QtConan(ConanFile):
                                       "  if (enable_precompiled_headers) {\n    if (false) {"
                                       )
 
-        for f in ["FindPostgreSQL.cmake"]:
+        for f in ["FindLibb2.cmake", "FindPostgreSQL.cmake"]:
             file = os.path.join(self.source_folder, "qtbase", "cmake", f)
             if os.path.isfile(file):
                 os.remove(file)
@@ -1195,6 +1196,8 @@ class QtConan(ConanFile):
             core_reqs.append("glib::glib")
         if self.options.openssl:
             core_reqs.append("openssl::openssl") # used by QCryptographicHash
+        if self.options.with_libb2 and not self.options.multiconfiguration:
+            core_reqs.append("libb2::libb2")
 
         _create_module("Core", core_reqs)
         pkg_config_vars = [
