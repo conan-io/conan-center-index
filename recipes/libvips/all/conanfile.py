@@ -131,7 +131,9 @@ class LibvipsConan(ConanFile):
         if self.options.with_cfitsio:
             self.requires("cfitsio/4.3.0")
         if self.options.with_cgif:
-            self.requires("cgif/0.3.2")
+            self.requires("cgif/0.5.3")
+        if self.options.with_imagequant:
+            self.requires("lovell-libimagequant/[>=2.4.1 <2.4.2]")
         if self.options.with_exif:
             self.requires("libexif/0.6.24")
         if self.options.with_fftw:
@@ -194,8 +196,6 @@ class LibvipsConan(ConanFile):
                 f"{self.ref} static with MT runtime not supported if glib shared due to conancenter CI limitations"
             )
 
-        if self.options.with_imagequant:
-            raise ConanInvalidConfiguration("libimagequant recipe not available in conancenter yet")
         if self.options.with_nifti:
             raise ConanInvalidConfiguration("nifti recipe not available in conancenter yet")
         if self.options.with_openslide:
@@ -338,6 +338,8 @@ class LibvipsConan(ConanFile):
             self.cpp_info.components["vips"].requires.append("fontconfig::fontconfig")
         if self.options.with_heif:
             self.cpp_info.components["vips"].requires.append("libheif::libheif")
+        if self.options.with_imagequant:
+            self.cpp_info.components["vips"].requires.append("lovell-libimagequant::lovell-libimagequant")
         if self.options.get_safe("with_highway"):
             self.cpp_info.components["vips"].requires.append("highway::highway")
         if self.options.with_jpeg == "libjpeg":
