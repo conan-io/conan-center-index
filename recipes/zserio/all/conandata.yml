@@ -1,4 +1,14 @@
 sources:
+  "2.20.1":
+    runtime:
+      url: "https://github.com/ndsev/zserio/releases/download/v2.20.1/zserio-2.20.1-runtime-libs.zip"
+      sha256: "8f973eab4c3bd11001e2a9ddb879888a9aec759cd5b71b776eea1716b4f4c4dc"
+    compiler:
+      url: "https://github.com/ndsev/zserio/releases/download/v2.20.1/zserio-2.20.1-bin.zip"
+      sha256: "ceb9146aadf98562f71ecd4bb788716b9c910ec52140368718e92f2948242cb1"
+    license:
+      url: "https://raw.githubusercontent.com/ndsev/zserio/v2.20.1/LICENSE"
+      sha256: "d91fb189ae307416d1131b76a9c7e28c657f0a03641340c76ac994fc8119bc46"
   "2.20.0":
     runtime:
       url: "https://github.com/ndsev/zserio/releases/download/v2.20.0/zserio-2.20.0-runtime-libs.zip"
