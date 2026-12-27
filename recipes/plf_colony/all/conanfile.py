@@ -34,7 +34,7 @@ class PlfcolonyConan(ConanFile):
 
     def package(self):
         copy(self, "LICENSE.md", src=self.source_folder, dst=os.path.join(self.package_folder, "licenses"))
-        copy(self, "plf_colony.h", src=self.source_folder, dst=os.path.join(self.package_folder, "include"))
+        copy(self, "*.h", src=self.source_folder, dst=os.path.join(self.package_folder, "include"))
 
     def package_info(self):
         self.cpp_info.bindirs = []

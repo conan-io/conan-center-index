@@ -1,4 +1,7 @@
 sources:
+  "7.8.44":
+    url: "https://github.com/mattreecebentley/plf_colony/archive/a8e45345e304af6c49e20009a50feb01caba9bd9.tar.gz"
+    sha256: "e3d96e321ea3f028780daefe7c0c6f8d87dc645df389e4e0474f20f52bcc4b83"
   "7.39":
     url: "https://github.com/mattreecebentley/plf_colony/archive/5bb011979a33ee29b4c57ee6a7813a22efc419b7.tar.gz"
     sha256: "15812bbd5899d6845d9aeb38ecc6b2884e221326516496a76ebbcc2fb7c3f48b"
