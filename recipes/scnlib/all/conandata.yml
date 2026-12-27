@@ -5,3 +5,14 @@ sources:
   "3.0.2":
     url: "https://github.com/eliaskosunen/scnlib/archive/refs/tags/v3.0.2.tar.gz"
     sha256: "27f17420ddad6971339e6d5db0d915204181c31f5cb0e92a63b9998d98e2852b"
+patches:
+  "4.0.1":
+    - patch_file: "patches/4.0.1-0001-fix-libcpp-wrap-iter-to-address.patch"
+      patch_description: "Use operator->() instead of removed std::__wrap_iter::base() for libc++ 23 compatibility"
+      patch_type: "portability"
+      patch_source: "https://github.com/eliaskosunen/scnlib/pull/162"
+  "3.0.2":
+    - patch_file: "patches/3.0.2-0001-fix-libcpp-wrap-iter-to-address.patch"
+      patch_description: "Use operator->() instead of removed std::__wrap_iter::base() for libc++ 23 compatibility"
+      patch_type: "portability"
+      patch_source: "https://github.com/eliaskosunen/scnlib/pull/162"

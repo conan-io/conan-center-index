@@ -1,5 +1,5 @@
 from conan import ConanFile
-from conan.tools.files import get, copy, rm, rmdir
+from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir
 from conan.tools.build import check_min_cppstd
 from conan.tools.layout import basic_layout
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
@@ -39,6 +39,9 @@ class ScnlibConan(ConanFile):
         # https://github.com/eliaskosunen/scnlib/issues/97
         # https://github.com/conan-io/conan-center-index/pull/22455#issuecomment-1924444193
         return "20" if is_msvc(self) else "17"
+
+    def export_sources(self):
+        export_conandata_patches(self)
 
     def config_options(self):
         if self.settings.os == "Windows":
@@ -85,6 +88,7 @@ class ScnlibConan(ConanFile):
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
+        apply_conandata_patches(self)
 
     def generate(self):
         if self.options.get_safe("header_only"):
