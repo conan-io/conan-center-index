@@ -50,6 +50,7 @@ class QtConan(ConanFile):
         "with_fontconfig": [True, False],
         "with_icu": [True, False],
         "with_harfbuzz": [True, False],
+        "with_libb2": [True, False],
         "with_libjpeg": ["libjpeg", "libjpeg-turbo", False],
         "with_libpng": [True, False],
         "with_sqlite3": [True, False],
@@ -92,6 +93,7 @@ class QtConan(ConanFile):
         "with_fontconfig": True,
         "with_icu": True,
         "with_harfbuzz": True,
+        "with_libb2": False,
         "with_libjpeg": False,
         "with_libpng": True,
         "with_sqlite3": True,
@@ -377,6 +379,8 @@ class QtConan(ConanFile):
             self.requires("icu/[>=74.2]")
         if self.options.get_safe("with_harfbuzz", False) and not self.options.multiconfiguration:
             self.requires("harfbuzz/[>=8.3.0]")
+        if self.options.with_libb2 and not self.options.multiconfiguration:
+            self.requires("libb2/20190723")
         if self.options.get_safe("with_libjpeg", False) and not self.options.multiconfiguration:
             if self.options.with_libjpeg == "libjpeg-turbo":
                 self.requires("libjpeg-turbo/[~3]")
@@ -463,6 +467,8 @@ class QtConan(ConanFile):
         ms.generate()
 
         tc = CMakeDeps(self)
+        tc.set_property("libb2", "cmake_file_name", "Libb2")
+        tc.set_property("libb2", "cmake_target_name", "Libb2::Libb2")
         tc.set_property("libdrm", "cmake_file_name", "Libdrm")
         tc.set_property("libdrm::libdrm_libdrm", "cmake_target_name", "Libdrm::Libdrm")
         tc.set_property("wayland", "cmake_file_name", "Wayland")
@@ -592,6 +598,7 @@ class QtConan(ConanFile):
                               ("with_doubleconversion", "doubleconversion"),
                               ("with_freetype", "freetype"),
                               ("with_harfbuzz", "harfbuzz"),
+                              ("with_libb2", "libb2"),
                               ("with_libjpeg", "libjpeg"),
                               ("with_libpng", "libpng"),
                               ("with_md4c", "libmd4c"),
