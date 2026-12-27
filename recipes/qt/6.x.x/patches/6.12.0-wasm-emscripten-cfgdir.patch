@@ -1,0 +1,39 @@
+From 90b3783ca9ef7bc0ec95d14baf770cfa2f83f687 Mon Sep 17 00:00:00 2001
+From: Lorn Potter <lorn.potter@qt.io>
+Date: Mon, 10 Aug 2026 06:49:04 +0000
+Subject: [PATCH] wasm: fix Qt configure for emsdk 6
+
+Backport of https://github.com/qt/qtbase/commit/90b3783ca9ef7bc0ec95d14baf770cfa2f83f687
+
+It now writes $CFGDIR/... for a path in .emscripten
+
+Change-Id: If791ecd9ebd19aa03c214eab52645a897fb73874
+Reviewed-by: Morten Johan Sørvig <morten.sorvig@qt.io>
+---
+diff --git a/cmake/QtPublicWasmToolchainHelpers.cmake b/cmake/QtPublicWasmToolchainHelpers.cmake
+--- a/cmake/QtPublicWasmToolchainHelpers.cmake
++++ b/cmake/QtPublicWasmToolchainHelpers.cmake
+@@ -3,8 +3,10 @@
+ 
+ # Assuming EMSDK == /path/emsdk
+ #
+-# Then we expect /path/emsdk/.emscripten file to contain the following line
++# Then we expect /path/emsdk/.emscripten file to contain either
+ #   EMSCRIPTEN_ROOT = emsdk_path + '/upstream/emscripten'
++# or, as written by newer emsdk versions
++#   EMSCRIPTEN_ROOT = '$CFGDIR/upstream/emscripten'
+ #
+ # then we set out_var to '/upstream/emscripten', so it's not a full path
+ function(__qt_internal_get_emroot_path_suffix_from_emsdk_env out_var)
+@@ -14,6 +16,11 @@ function(__qt_internal_get_emroot_path_suffix_from_emsdk_env out_var)
+     string(REGEX MATCH "'([^' ]*)'" EMROOT2 "${EMROOT}")
+     string(REPLACE "'" "" EMROOT_PATH "${EMROOT2}")
+ 
++    # Newer emsdk versions write the path relative to the config file's directory, using a
++    # $CFGDIR placeholder that only emscripten itself expands. The config file lives in EMSDK,
++    # so dropping the placeholder leaves the suffix we want.
++    string(REGEX REPLACE "^\\$[{]?CFGDIR[}]?" "" EMROOT_PATH "${EMROOT_PATH}")
++
+     set(${out_var} "${EMROOT_PATH}" PARENT_SCOPE)
+ endfunction()
+ 
