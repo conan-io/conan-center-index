@@ -1,0 +1,10 @@
+diff --git a/litert/tools/CMakeLists.txt b/litert/tools/CMakeLists.txt
+index b3c70ac..0d4eaba 100644
+--- a/litert/tools/CMakeLists.txt
++++ b/litert/tools/CMakeLists.txt
+@@ -595,4 +595,5 @@ endif()
+ # Install targets
+ install(TARGETS run_model analyze_model apply_plugin_main extract_bytecode
+     RUNTIME DESTINATION bin
++    BUNDLE DESTINATION bin
+ )
