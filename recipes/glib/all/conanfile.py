@@ -107,12 +107,12 @@ class GLibConan(ConanFile):
         tc.project_options["tests"] = "false"
         tc.project_options["libelf"] = "enabled" if self.options.get_safe("with_elf") else "disabled"
         if Version(self.version) >= "2.79":
-            # These are "auto" features that are enabled automatically when found on the host.
-            # GLib itself documents that introspection must be disabled when bootstrapping, because
-            # gobject-introspection depends on GLib (circular dependency).
-            # https://docs.gtk.org/glib/building.html#dependencies
-            for feature in ("introspection", "sysprof", "dtrace", "systemtap", "man-pages"):
-                tc.project_options[feature] = "disabled"
+            tc.project_options["introspection"] = "disabled"
+            tc.project_options["man-pages"] = "disabled"
+        if Version(self.version) >= "2.81":
+            tc.project_options["sysprof"] = "disabled"
+            tc.project_options["dtrace"] = "disabled"
+            tc.project_options["systemtap"] = "disabled"
 
         if self.settings.os == "Neutrino":
             tc.cross_build["host"]["system"] = "qnx"
