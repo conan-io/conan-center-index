@@ -75,7 +75,14 @@ class NanoarrowConan(ConanFile):
     def build(self):
         cmake = CMake(self)
         cmake.configure()
-        cmake.build()
+        if self.options.shared:
+            cmake.build()
+        else:
+            cmake.build(target="nanoarrow_static")
+            if self.options.with_ipc:
+                cmake.build(target="nanoarrow_ipc_static")
+            if self.options.with_device:
+                cmake.build(target="nanoarrow_device_static")
 
     def package(self):
         copy(self, "LICENSE.txt", self.source_folder, os.path.join(self.package_folder, "licenses"))
