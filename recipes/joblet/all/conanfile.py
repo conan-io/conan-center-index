@@ -2,8 +2,8 @@ import os
 
 from conan import ConanFile
 from conan.tools.build import check_min_cppstd
-from conan.tools.files import copy, get
-from conan.tools.layout import basic_layout
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
+from conan.tools.files import copy, get, rmdir
 
 required_conan_version = ">=2.0"
 
@@ -20,7 +20,7 @@ class JobletConan(ConanFile):
     no_copy_source = True
 
     def layout(self):
-        basic_layout(self, src_folder="src")
+        cmake_layout(self, src_folder="src")
 
     def package_id(self):
         self.info.clear()
@@ -31,15 +31,24 @@ class JobletConan(ConanFile):
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
 
+    def generate(self):
+        tc = CMakeToolchain(self)
+        tc.cache_variables["JOBLET_BUILD_TESTS"] = False
+        tc.cache_variables["JOBLET_BUILD_EXAMPLES"] = False
+        tc.cache_variables["JOBLET_BUILD_DISPATCH"] = False
+        tc.cache_variables["JOBLET_INSTALL"] = True
+        tc.generate()
+
     def build(self):
-        pass
+        cmake = CMake(self)
+        cmake.configure()
 
     def package(self):
         copy(self, "LICENSE", self.source_folder, os.path.join(self.package_folder, "licenses"))
-        copy(self, "*.h", os.path.join(self.source_folder, "includes"), os.path.join(self.package_folder, "include"))
+        cmake = CMake(self)
+        cmake.install()
+        rmdir(self, os.path.join(self.package_folder, "lib"))
 
     def package_info(self):
-        self.cpp_info.set_property("cmake_file_name", "joblet")
-        self.cpp_info.set_property("cmake_target_name", "joblet::joblet")
         self.cpp_info.bindirs = []
         self.cpp_info.libdirs = []
