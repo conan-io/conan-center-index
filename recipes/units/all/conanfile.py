@@ -34,7 +34,7 @@ class UnitsConan(ConanFile):
     def build_requirements(self):
         if Version(self.version) >= "3.0":
             # C++23 support and the Visual Studio 2022 generator.
-            self.tool_requires("cmake/[>=3.21 <4]")
+            self.tool_requires("cmake/[>=3.21]")
 
     def validate(self):
         min_cppstd = "23" if Version(self.version) >= "3.0" else "14"
@@ -65,10 +65,11 @@ class UnitsConan(ConanFile):
         cmake = CMake(self)
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib"))
-        rmdir(self, os.path.join(self.package_folder, "share", "units", "cmake"))
         if Version(self.version) >= "3.0":
             copy(self, "conan_units_natvis.cmake", src=self.export_sources_folder,
                  dst=os.path.join(self.package_folder, "lib", "cmake"))
+        else:
+            rmdir(self, os.path.join(self.package_folder, "share"))
 
     def package_info(self):
         self.cpp_info.set_property("cmake_file_name", "units")
