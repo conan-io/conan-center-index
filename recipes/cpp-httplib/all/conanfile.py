@@ -76,6 +76,10 @@ class CpphttplibConan(ConanFile):
             if not self.dependencies["wolfssl"].options.opensslall:
                 raise ConanInvalidConfiguration(f"{self.ref} requires wolfssl/*:opensslall=True.")
 
+        if self.options.get_safe("with_mbedtls") and Version(self.version) >= "0.69.0":
+            if not self.dependencies["mbedtls"].options.enable_threading:
+                raise ConanInvalidConfiguration(f"{self.ref} requires mbedtls/*:enable_threading=True (Mbed TLS built with MBEDTLS_THREADING_C).")
+
     def layout(self):
         basic_layout(self, src_folder="src")
 
