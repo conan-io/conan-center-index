@@ -5,6 +5,7 @@ from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
 from conan.tools.microsoft import is_msvc
+from conan.tools.scm import Version
 
 required_conan_version = ">=2.0.9"
 
@@ -37,9 +38,18 @@ class CloudiniConan(ConanFile):
     def layout(self):
         cmake_layout(self, src_folder="src")
 
+    @property
+    def _uses_sse2neon(self):
+        # Since 1.6.0 the SSE4.1 code paths run on 64-bit ARM through sse2neon (not with MSVC).
+        # Upstream downloads the header at configure time unless SSE2NEON_INCLUDE_DIR is set.
+        return Version(self.version) >= "1.6.0" and str(self.settings.arch).startswith("armv8") and not is_msvc(self)
+
     def requirements(self):
         self.requires("lz4/[>=1.9.4 <2]")
         self.requires("zstd/[>=1.5 <1.6]")
+        if self._uses_sse2neon:
+            # Used in the sources only: no public header includes it
+            self.requires("sse2neon/1.9.1", visible=False)
 
     def validate(self):
         check_min_cppstd(self, 20)
@@ -56,6 +66,8 @@ class CloudiniConan(ConanFile):
         tc.cache_variables["CLOUDINI_BUILD_TOOLS"] = False
         tc.cache_variables["CLOUDINI_BUILD_BENCHMARKS"] = False
         tc.cache_variables["BUILD_TESTING"] = False
+        if self._uses_sse2neon:
+            tc.cache_variables["SSE2NEON_INCLUDE_DIR"] = self.dependencies["sse2neon"].cpp_info.includedir.replace("\\", "/")
         tc.generate()
         deps = CMakeDeps(self)
         # Upstream's CMakeLists references LZ4::lz4_static and zstd::libzstd_static
