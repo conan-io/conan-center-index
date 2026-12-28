@@ -1,4 +1,7 @@
 sources:
+  "0.18.2":
+    url: "https://github.com/alanxz/rabbitmq-c/archive/v0.18.2.tar.gz"
+    sha256: "eacc03355e911d7b03fbc7ba34a33ea8c7d7f416511cb25d580d6a0a7dcd058b"
   "0.17.0":
     url: "https://github.com/alanxz/rabbitmq-c/archive/v0.17.0.tar.gz"
     sha256: "66c36901178c872565f732468e91688f6280c18810fe8b21a199d46347ba3a0c"
