@@ -2,7 +2,7 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.env import VirtualBuildEnv
-from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, rm, rmdir, save
+from conan.tools.files import apply_conandata_patches, copy, export_conandata_patches, get, replace_in_file, rm, rmdir, save
 from conan.tools.microsoft import is_msvc
 from conan.tools.scm import Version
 import os
@@ -87,6 +87,9 @@ class UnicornConan(ConanFile):
     def build_requirements(self):
         if self._needs_jwasm:
             self.tool_requires("jwasm/2.13")
+        if not is_msvc(self):
+            # Upstream's CMakeLists.txt runs qemu's configure script, which stops without a pkg-config binary
+            self.tool_requires("pkgconf/[>=2.2 <3]")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -117,6 +120,17 @@ class UnicornConan(ConanFile):
 
     def _patch_sources(self):
         apply_conandata_patches(self)
+        if Version(self.version) >= "2.1.2":
+            # Since 2.1.2 upstream adds a "unicorn.o" symlink to the bundled static archive and installs it.
+            # Creating a symlink needs a privilege on Windows, and the link is of no use in the package.
+            replace_in_file(self, os.path.join(self.source_folder, "cmake", "bundle_static.cmake"),
+                            'add_custom_command(TARGET ${bundled_tgt_name} POST_BUILD\n'
+                            '    COMMAND ${CMAKE_COMMAND} -E create_symlink "$<TARGET_FILE_NAME:${bundled_tgt_name}>" "$<TARGET_FILE_DIR:${bundled_tgt_name}>/$<TARGET_PROPERTY:${bundled_tgt_name},SYMLINK_NAME>"\n'
+                            '  )\n',
+                            "")
+            replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
+                            "install(FILES $<TARGET_FILE_DIR:unicorn_archive>/$<TARGET_PROPERTY:unicorn_archive,SYMLINK_NAME> DESTINATION ${CMAKE_INSTALL_LIBDIR})",
+                            "")
         if self._needs_jwasm:
             save(self, self._jwasm_wrapper, textwrap.dedent("""\
                 #!/usr/bin/env python
