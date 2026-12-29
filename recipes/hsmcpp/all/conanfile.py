@@ -41,6 +41,9 @@ class HsmcppConan(ConanFile):
         tc.cache_variables["HSMBUILD_TESTS"] = False
         tc.cache_variables["HSMBUILD_EXAMPLES"] = False
         tc.cache_variables["HSMBUILD_DEBUGGING"] = False
+        tc.cache_variables["HSMBUILD_DISPATCHER_STD"] = True
+        # INFO: option is available since 1.2.3. It's ignored by older versions (they are patched to not force -fPIC)
+        tc.cache_variables["HSMBUILD_PIC"] = bool(self.options.get_safe("fPIC", True))
         tc.generate()
 
     def build(self):
@@ -63,7 +66,6 @@ class HsmcppConan(ConanFile):
         self.cpp_info.components["core"].libs = ["hsmcpp"]
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.components["core"].system_libs.append("pthread")
-        self.cpp_info.components["core"].defines = ["HSM_LOGGING_MODE_OFF", "HSM_ENABLE_SAFE_STRUCTURE"]
 
         self.cpp_info.components["std"].libs = ["hsmcpp_std"]
         self.cpp_info.components["std"].requires = ["core"]
