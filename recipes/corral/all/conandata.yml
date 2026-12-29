@@ -1,0 +1,4 @@
+sources:
+  "1.0.0":
+    url: "https://github.com/hudson-trading/corral/archive/refs/tags/v1.0.0.tar.gz"
+    sha256: "d4156b26d69aba6c46dcb000f21956dd6ea86f20c650c7eab8d8316d99c97273"
