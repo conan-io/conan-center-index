@@ -28,8 +28,8 @@ class JobletConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 20)
-        if self.settings.get_safe("arch") in ("x86", "armv6", "armv7", "armv7hf", "armv7s", "armv7k", "ppc32", "mips", "sparc", "wasm"):
-            raise ConanInvalidConfiguration(f"{self.ref} only supports 64-bit architectures for now")
+        if self.settings.arch not in ("x86_64", "armv8", "ppc64le", "riscv64"):
+            raise ConanInvalidConfiguration(f"{self.ref} requires a 64-bit architecture")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
@@ -39,7 +39,6 @@ class JobletConan(ConanFile):
         tc.cache_variables["JOBLET_BUILD_TESTS"] = False
         tc.cache_variables["JOBLET_BUILD_EXAMPLES"] = False
         tc.cache_variables["JOBLET_BUILD_DISPATCH"] = False
-        tc.cache_variables["JOBLET_INSTALL"] = True
         tc.generate()
 
     def build(self):
