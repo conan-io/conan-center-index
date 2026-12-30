@@ -1,7 +1,14 @@
 sources:
+  "1.32.0":
+    url: "https://github.com/microsoft/onnxruntime/archive/refs/tags/v1.32.0.tar.gz"
+    sha256: "8bb6dde72d89509b8c014a440bf113505d86af99e8f143da3de1a3feb8132561"
   "1.24.4":
     url: "https://github.com/microsoft/onnxruntime/archive/refs/tags/v1.24.4.tar.gz"
     sha256: "0cf4d2ee4392fbb8aedaabc6b2ba11b4a680d1071fa4f75546c2289ca5b404cf"
 patches:
+  "1.32.0":
+    - patch_file: "patches/1.32.0-gcc-factory-iterators.patch"
+      patch_description: "Iterate the C++20 factory view directly because libstdc++ rejects its iterators in vector::assign"
+      patch_type: "portability"
   "1.24.4":
     - patch_file: "patches/fix-cutlass-cuda-provider.patch"
