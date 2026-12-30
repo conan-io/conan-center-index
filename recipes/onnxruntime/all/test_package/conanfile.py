@@ -1,11 +1,11 @@
-from conan import ConanFile
-from conan.tools.build import can_run
-from conan.tools.cmake import cmake_layout, CMake, CMakeToolchain
-from conan.tools.files import copy
 import os
 
+from conan import ConanFile
+from conan.tools.build import can_run
+from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
+from conan.tools.files import copy
 
-# It will become the standard on Conan 2.x
+
 class TestPackageConan(ConanFile):
     settings = "os", "arch", "compiler", "build_type"
     generators = "CMakeDeps", "VirtualRunEnv"
@@ -15,16 +15,12 @@ class TestPackageConan(ConanFile):
         self.requires(self.tested_reference_str)
 
     def layout(self):
-        cmake_layout(self, src_folder=".")
-        
+        cmake_layout(self)
+
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["WITH_CUDA"] = self.dependencies["onnxruntime"].options.with_cuda
         tc.generate()
-        if self.settings.os == "Windows":
-            # on windows the system dll C:\WINDOWS\system32\onnxruntime.dll may be loaded instead even if the conan lib is first in the PATH, see https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-search-order
-            for bindir in self.dependencies[self.tested_reference_str].cpp_info.bindirs:
-                copy(self, "*.dll", bindir, os.path.join(self.build_folder, str(self.settings.build_type)))
 
     def build(self):
         cmake = CMake(self)
@@ -33,5 +29,10 @@ class TestPackageConan(ConanFile):
 
     def test(self):
         if can_run(self):
-            bin_path = os.path.join(self.cpp.build.bindir, "test_package")
+            bindir = self.cpp.build.bindir
+            if self.settings.os == "Windows" and self.dependencies["onnxruntime"].options.shared:
+                # Windows searches System32 before PATH, so put the packaged DLL beside the executable.
+                for src in self.dependencies["onnxruntime"].cpp_info.bindirs:
+                    copy(self, "*.dll", src, os.path.join(self.build_folder, bindir))
+            bin_path = os.path.join(bindir, "test_package")
             self.run(bin_path, env="conanrun")

@@ -48,7 +48,7 @@ if(TARGET cpuinfo::cpuinfo AND NOT TARGET cpuinfo)
   add_library(cpuinfo ALIAS cpuinfo::cpuinfo)
 endif()
 
-if (NOT WIN32)
+if (NOT WIN32 AND ORT_VERSION VERSION_LESS "1.32.0")
   find_package(nsync REQUIRED CONFIG)
   include_directories(${nsync_INCLUDE_DIRS})
   add_library(nsync_cpp INTERFACE)
