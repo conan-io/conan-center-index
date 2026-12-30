@@ -4,7 +4,7 @@ import textwrap
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.apple import is_apple_os
-from conan.tools.build import check_min_cppstd
+from conan.tools.build import check_min_cppstd, stdcpp_library
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rm, save
 from conan.tools.scm import Version
@@ -227,6 +227,10 @@ class WhisperCppConan(ConanFile):
         if self.options.get_safe("with_cuda"):
             self.cpp_info.libs.append("ggml-cuda")
         self.cpp_info.resdirs = ["res"]
+        # Needed by C consumers linking the static libraries, e.g. ffmpeg
+        libcxx = stdcpp_library(self)
+        if not self.options.shared and libcxx:
+            self.cpp_info.system_libs.append(libcxx)
 
         if self.options.get_safe("with_blas"):
             self.cpp_info.libs.extend(["ggml-blas"])
