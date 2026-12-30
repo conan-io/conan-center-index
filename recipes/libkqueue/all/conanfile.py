@@ -1,7 +1,7 @@
 from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, mkdir, rename, replace_in_file, rmdir
+from conan.tools.files import copy, get, replace_in_file, rmdir
 import os
 
 required_conan_version = ">=2.1"
@@ -66,10 +66,6 @@ class LibkqueueConan(ConanFile):
         cmake.install()
         rmdir(self, os.path.join(self.package_folder, "lib", "pkgconfig"))
         rmdir(self, os.path.join(self.package_folder, "share"))
-        if self.settings.os == "Windows" and self.options.shared:
-            mkdir(self, os.path.join(self.package_folder, "bin"))
-            rename(self, os.path.join(self.package_folder, "lib", "kqueue.dll"),
-                   os.path.join(self.package_folder, "bin", "kqueue.dll"))
 
     def package_info(self):
         self.cpp_info.includedirs = [os.path.join("include", "kqueue")]
@@ -79,5 +75,7 @@ class LibkqueueConan(ConanFile):
             self.cpp_info.libs = ["kqueue"]
         if self.settings.os == "Windows":
             self.cpp_info.system_libs.append("ws2_32")
+            # Upstream installs the DLL in lib
+            self.cpp_info.bindirs = ["lib"]
         elif self.settings.os == "Linux":
             self.cpp_info.system_libs.append("pthread")
