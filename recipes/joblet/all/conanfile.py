@@ -1,6 +1,7 @@
 import os
 
 from conan import ConanFile
+from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
 from conan.tools.files import copy, get, rmdir
@@ -27,6 +28,8 @@ class JobletConan(ConanFile):
 
     def validate(self):
         check_min_cppstd(self, 20)
+        if self.settings.get_safe("arch") in ("x86", "armv6", "armv7", "armv7hf", "armv7s", "armv7k", "ppc32", "mips", "sparc", "wasm"):
+            raise ConanInvalidConfiguration(f"{self.ref} only supports 64-bit architectures for now")
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
