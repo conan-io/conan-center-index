@@ -1,4 +1,7 @@
 sources:
+  "1.30.0":
+    url: "https://github.com/open-telemetry/opentelemetry-cpp/archive/v1.30.0.tar.gz"
+    sha256: "85aae7a42d7b71d17e510ddebc85db622d9078cc6d29cf9fb7373014b063859f"
   "1.26.0":
     url: "https://github.com/open-telemetry/opentelemetry-cpp/archive/v1.26.0.tar.gz"
     sha256: "8a878777a18a013e0ee6604629d1b5f29b162354c14489ad1dccd370f14ac372"
