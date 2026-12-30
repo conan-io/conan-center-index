@@ -97,7 +97,8 @@ class OpenTelemetryCppConan(ConanFile):
 
         if self._needs_proto:
             # This will resolve to the pinned version coming from grpc
-            self.requires("protobuf/[>=4.25.3 <7]", transitive_headers=True, transitive_libs=True)
+            protobuf_upper = "8" if Version(self.version) >= "1.30.0" else "7"
+            self.requires(f"protobuf/[>=4.25.3 <{protobuf_upper}]", transitive_headers=True, transitive_libs=True)
 
         if (self.options.with_zipkin or
            self.options.with_elasticsearch or
@@ -122,6 +123,10 @@ class OpenTelemetryCppConan(ConanFile):
 
         # opentelemetry-cpp itself requires C++14, but newer protobuf/grpc require the consumer to build with C++17
         check_min_cppstd(self, 17 if require_cppstd_17 else 14)
+
+        if self.options.get_safe("with_etw") and Version(self.version) >= "1.29.0":
+            # with_etw is only offered outside Windows, and since 1.29.0 upstream refuses to configure with it there
+            raise ConanInvalidConfiguration(f"{self.ref} with_etw=True: ETW is only available on Windows, where it is built by default")
 
         if self.options.with_otlp_grpc:
             if not self.dependencies["grpc"].options.cpp_plugin:
@@ -152,18 +157,27 @@ class OpenTelemetryCppConan(ConanFile):
         else:
             return False
 
+    def _cmake_option(self, name):
+        # 1.29.0 prefixed the CMake options with OTELCPP_ and deprecated most of the old names
+        if Version(self.version) < "1.29.0":
+            return name
+        if name == "OPENTELEMETRY_INSTALL":
+            return "OTELCPP_INSTALL"
+        return f"OTELCPP_{name}"
+
     def generate(self):
         tc = CMakeToolchain(self)
-        tc.cache_variables["BUILD_TESTING"] = False
-        tc.cache_variables["WITH_BENCHMARK"] = False
-        tc.cache_variables["WITH_EXAMPLES"] = False
-        tc.cache_variables["WITH_FUNC_TESTS"] = False
-        tc.cache_variables["WITH_NO_DEPRECATED_CODE"] = self.options.with_no_deprecated_code
-        tc.cache_variables["WITH_STL"] = self._stl_value
-        tc.cache_variables["WITH_GSL"] = self.options.with_gsl
-        tc.cache_variables["WITH_OTLP_GRPC"] = self.options.with_otlp_grpc
-        tc.cache_variables["WITH_OTLP_HTTP"] = self.options.with_otlp_http
-        tc.cache_variables["WITH_OTLP_HTTP_COMPRESSION"] = self.options.with_otlp_http_compression
+        opt = self._cmake_option
+        tc.cache_variables[opt("BUILD_TESTING")] = False
+        tc.cache_variables[opt("WITH_BENCHMARK")] = False
+        tc.cache_variables[opt("WITH_EXAMPLES")] = False
+        tc.cache_variables[opt("WITH_FUNC_TESTS")] = False
+        tc.cache_variables[opt("WITH_NO_DEPRECATED_CODE")] = self.options.with_no_deprecated_code
+        tc.cache_variables[opt("WITH_STL")] = self._stl_value
+        tc.cache_variables[opt("WITH_GSL")] = self.options.with_gsl
+        tc.cache_variables[opt("WITH_OTLP_GRPC")] = self.options.with_otlp_grpc
+        tc.cache_variables[opt("WITH_OTLP_HTTP")] = self.options.with_otlp_http
+        tc.cache_variables[opt("WITH_OTLP_HTTP_COMPRESSION")] = self.options.with_otlp_http_compression
         tc.cache_variables["OTELCPP_PROTO_LIB_TYPE"] = "SHARED_LIBRARY" if self.options.get_safe("shared") else "STATIC_LIBRARY"
         if self.settings.os == "Linux":
             # So that the linker can pick up the correct openssl transitive dependency from libcurl
@@ -171,22 +185,22 @@ class OpenTelemetryCppConan(ConanFile):
             libdirs_host = [l for dependency in self.dependencies.host.values() for l in dependency.cpp_info.aggregated_components().libdirs]
             tc.cache_variables["CMAKE_BUILD_RPATH"] = ";".join(libdirs_host)
         if self.options.get_safe("with_otlp_file"):
-            tc.cache_variables["WITH_OTLP_FILE"] = True
+            tc.cache_variables[opt("WITH_OTLP_FILE")] = True
         if self._needs_proto:
             tc.cache_variables["OTELCPP_PROTO_PATH"] = self.dependencies.build["opentelemetry-proto"].conf_info.get("user.opentelemetry-proto:proto_root").replace("\\", "/")
-        tc.cache_variables["WITH_ZIPKIN"] = self.options.with_zipkin
-        tc.cache_variables["WITH_PROMETHEUS"] = self.options.with_prometheus
-        tc.cache_variables["WITH_ELASTICSEARCH"] = self.options.with_elasticsearch
-        tc.cache_variables["WITH_NO_GETENV"] = self.options.with_no_getenv
+        tc.cache_variables[opt("WITH_ZIPKIN")] = self.options.with_zipkin
+        tc.cache_variables[opt("WITH_PROMETHEUS")] = self.options.with_prometheus
+        tc.cache_variables[opt("WITH_ELASTICSEARCH")] = self.options.with_elasticsearch
+        tc.cache_variables[opt("WITH_NO_GETENV")] = self.options.with_no_getenv
         if self.options.get_safe("with_etw"):
             # CMakeLists checks for definition, not value
-            tc.cache_variables["WITH_ETW"] = True
-        tc.cache_variables["WITH_ASYNC_EXPORT_PREVIEW"] = self.options.with_async_export_preview
-        tc.cache_variables["WITH_METRICS_EXEMPLAR_PREVIEW"] = self.options.with_metrics_exemplar_preview
-        tc.cache_variables["OPENTELEMETRY_INSTALL"] = True
+            tc.cache_variables[opt("WITH_ETW")] = True
+        tc.cache_variables[opt("WITH_ASYNC_EXPORT_PREVIEW")] = self.options.with_async_export_preview
+        tc.cache_variables[opt("WITH_METRICS_EXEMPLAR_PREVIEW")] = self.options.with_metrics_exemplar_preview
+        tc.cache_variables[opt("OPENTELEMETRY_INSTALL")] = True
         if self.options.get_safe("with_abi_v2"):
-            tc.variables["WITH_ABI_VERSION_1"] = False
-            tc.variables["WITH_ABI_VERSION_2"] = True
+            tc.variables[opt("WITH_ABI_VERSION_1")] = False
+            tc.variables[opt("WITH_ABI_VERSION_2")] = True
         tc.generate()
 
         deps = CMakeDeps(self)
@@ -247,6 +261,8 @@ class OpenTelemetryCppConan(ConanFile):
             "opentelemetry_trace",
             "opentelemetry_version",
         ]
+        if Version(self.version) >= "1.29.0":
+            libraries.append("opentelemetry_instrumentation_scope")
 
         if self._with_http_client_curl:
             # https://github.com/open-telemetry/opentelemetry-cpp/blob/v1.12.0/CMakeLists.txt#L452-L460
@@ -256,6 +272,8 @@ class OpenTelemetryCppConan(ConanFile):
                 "opentelemetry_proto",
                 "opentelemetry_otlp_recordable",
                 ])
+            if Version(self.version) >= "1.29.0":
+                libraries.append("opentelemetry_otlp_common")
             if self.options.with_otlp_grpc:
                 libraries.append("opentelemetry_exporter_otlp_grpc")
                 libraries.append("opentelemetry_exporter_otlp_grpc_metrics")
@@ -325,6 +343,11 @@ class OpenTelemetryCppConan(ConanFile):
         self.cpp_info.components["opentelemetry_exporter_ostream_logs"].requires.append(
             "opentelemetry_logs",
         )
+
+        if Version(self.version) >= "1.29.0":
+            self.cpp_info.components["opentelemetry_instrumentation_scope"].requires.append("opentelemetry_common")
+            for lib in ("opentelemetry_trace", "opentelemetry_metrics", "opentelemetry_logs"):
+                self.cpp_info.components[lib].requires.append("opentelemetry_instrumentation_scope")
 
         if self.settings.os in ("Linux", "FreeBSD"):
             self.cpp_info.components["opentelemetry_common"].system_libs.extend(["pthread"])
@@ -427,6 +450,16 @@ class OpenTelemetryCppConan(ConanFile):
                 "opentelemetry_otlp_recordable",
                 "opentelemetry_exporter_otlp_file_client",
             ])
+
+        if self._needs_proto and Version(self.version) >= "1.29.0":
+            self.cpp_info.components["opentelemetry_otlp_common"].requires.append("opentelemetry_common")
+            # every OTLP exporter links otlp_common, as does the gRPC client; the HTTP and file clients don't
+            for lib in self._otel_libraries:
+                if lib.startswith("opentelemetry_exporter_otlp_") and lib not in (
+                    "opentelemetry_exporter_otlp_http_client",
+                    "opentelemetry_exporter_otlp_file_client",
+                ):
+                    self.cpp_info.components[lib].requires.append("opentelemetry_otlp_common")
 
         if self.options.with_zipkin:
             self.cpp_info.components["opentelemetry_exporter_zipkin_trace"].requires.extend([
