@@ -178,6 +178,8 @@ class WhisperCppConan(ConanFile):
         tc.variables["GGML_OPENMP"] = False
 
         tc.variables["GGML_CUDA"] = bool(self.options.get_safe("with_cuda", False))
+        # Otherwise it links against whatever NCCL is installed on the system
+        tc.variables["GGML_CUDA_NCCL"] = False
 
         tc.variables["GGML_BLAS"] = bool(self.options.get_safe("with_blas", False))
         if self.options.get_safe("with_blas"):
@@ -217,7 +219,7 @@ class WhisperCppConan(ConanFile):
             save(self, os.path.join(self.package_folder, "lib", "cmake", "whisper-cpp-cuda-static.cmake"), self._cuda_build_module)
 
     def package_info(self):
-        self.cpp_info.libs = ["whisper"]
+        self.cpp_info.libs = ["whisper", "parakeet"]
         self.cpp_info.libs.extend(["ggml", "ggml-base", "ggml-cpu"])
         if self.options.get_safe("with_vulkan"):
             self.cpp_info.libs.append("ggml-vulkan")
