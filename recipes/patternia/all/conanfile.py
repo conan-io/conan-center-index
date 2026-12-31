@@ -15,7 +15,7 @@ class PatterniaConan(ConanFile):
     description = "Header-only pattern matching library for modern C++"
     license = "MIT"
     url = "https://github.com/conan-io/conan-center-index"
-    homepage = "https://github.com/sentomk/patternia"
+    homepage = "https://github.com/patternia/patternia"
     topics = ("pattern-matching", "match", "variant", "header-only")
     package_type = "header-library"
     settings = "os", "arch", "compiler", "build_type"
@@ -68,7 +68,5 @@ class PatterniaConan(ConanFile):
              dst=os.path.join(self.package_folder, "include"))
 
     def package_info(self):
-        self.cpp_info.set_property("cmake_file_name", "patternia")
-        self.cpp_info.set_property("cmake_target_name", "patternia::patternia")
         self.cpp_info.bindirs = []
         self.cpp_info.libdirs = []
