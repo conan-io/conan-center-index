@@ -1,7 +1,7 @@
 sources:
-  "2.4.5":
-    url: "https://github.com/team-charls/charls/archive/2.4.5.tar.gz"
-    sha256: "b55c742ef96b5e9d63f813a75d0ba29944302abb5a6ab59756ad61fa017b1dd3"
+  "2.4.7":
+    url: "https://github.com/team-charls/charls/archive/2.4.7.tar.gz"
+    sha256: "0906f59fef01efadb1dcb6d0bcbca0a6a747e27674df6adb24190065f8b36b6a"
   "2.4.2":
     url: "https://github.com/team-charls/charls/archive/2.4.2.tar.gz"
     sha256: "d1c2c35664976f1e43fec7764d72755e6a50a80f38eca70fcc7553cad4fe19d9"
