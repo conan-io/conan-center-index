@@ -1,4 +1,7 @@
 sources:
+  "4.0.14":
+    url: "https://github.com/beltoforion/muparserx/archive/v4.0.14.tar.gz"
+    sha256: "02500cb8e0a2ec508f71f8090760d71b711e3181d01d4c7903d4b04e8825bcb7"
   "4.0.12":
     url: "https://github.com/beltoforion/muparserx/archive/v4.0.12.tar.gz"
     sha256: "941c79f9b8b924f2f22406af8587177b4b185da3c968dbe8dc371b9dbe117f6e"
