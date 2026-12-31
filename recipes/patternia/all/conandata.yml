@@ -1,0 +1,4 @@
+sources:
+  "1.0.0":
+    url: "https://github.com/patternia/patternia/archive/refs/tags/v1.0.0.tar.gz"
+    sha256: "7184a2fb81d98deaa55960b915b908b204bd71074dbfdb3b5703b311e2eb5475"
