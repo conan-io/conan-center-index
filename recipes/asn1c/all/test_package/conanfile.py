@@ -16,11 +16,9 @@ class TestPackageConan(ConanFile):
         cmake_layout(self)
 
     def build(self):
-        if not cross_building(self):
-            copy(self, "MyModule.asn1", src=self.source_folder, dst=self.build_folder)
-            cmake = CMake(self)
-            cmake.configure()
-            cmake.build()
+        cmake = CMake(self)
+        cmake.configure()
+        cmake.build()
 
     def test(self):
         if can_run(self):
