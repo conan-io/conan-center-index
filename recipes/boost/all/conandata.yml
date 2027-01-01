@@ -83,6 +83,10 @@ patches:
     - patch_file: "patches/1.88.0-locale-iconv-library-option.patch"
       patch_description: "Optional flag to specify iconv from either libc of libiconv"
       patch_type: "conan"
+    - patch_file: "patches/1.93.0-msvc-reference-converts-from-temporary-cxx20-fix.patch"
+      patch_description: "Fix compilation on MSVC 19.50 with /std:c++20"
+      patch_type: "official"
+      patch_source: "https://github.com/boostorg/move/commit/601cba69b6adcd499e1a1d59406b1d514440b300"
   "1.92.0":
     - patch_file: "patches/1.88.0-locale-iconv-library-option.patch"
       patch_description: "Optional flag to specify iconv from either libc of libiconv"
