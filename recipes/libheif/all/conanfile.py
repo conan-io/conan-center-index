@@ -105,6 +105,7 @@ class LibheifConan(ConanFile):
             tc.cache_variables["AOM_ENCODER_FOUND"] = "YES"
             tc.cache_variables["AOM_DECODER_FOUND"] = "YES"
         tc.cache_variables["WITH_RAV1E"] = False
+        tc.cache_variables["WITH_SvtEnc"] = False
         tc.cache_variables["WITH_DAV1D"] = self.options.with_dav1d
         tc.cache_variables["WITH_EXAMPLES"] = False
         tc.cache_variables["WITH_GDK_PIXBUF"] = False
@@ -120,6 +121,12 @@ class LibheifConan(ConanFile):
             tc.cache_variables["CMAKE_POLICY_VERSION_MINIMUM"] = "3.5"
         # Disable finding possible Doxygen in system, so no docs are built
         tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_Doxygen"] = True
+        # heifio (helper library for the examples) is always configured and looks for these
+        # optional dependencies, avoid finding them in the system
+        for package in ("PNG", "TIFF", "WEBP"):
+            tc.cache_variables[f"CMAKE_DISABLE_FIND_PACKAGE_{package}"] = True
+        if not self.options.get_safe("with_jpeg"):
+            tc.cache_variables["CMAKE_DISABLE_FIND_PACKAGE_JPEG"] = True
         tc.cache_variables["CMAKE_COMPILE_WARNING_AS_ERROR"] = False
         tc.generate()
         deps = CMakeDeps(self)
