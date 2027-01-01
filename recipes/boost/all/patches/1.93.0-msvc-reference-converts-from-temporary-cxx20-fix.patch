@@ -1,0 +1,31 @@
+From 301ee97e974110412f96c74044a8ce83768b5162 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Ion=20Gazta=C3=B1aga?= <igaztanaga@gmail.com>
+Date: Fri, 1 Jan 2027 01:38:45 +0100
+Subject: [PATCH] Fixes #68 ("MSVC 19.50 /std:c++20 compile error"): Use
+ __reference_converts_from_temporary only in MSVC 19.51 and newer since MSVC
+ 19.50 does not have the intrinsic in any language mode
+
+---
+ boost/move/detail/type_traits.hpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/boost/move/detail/type_traits.hpp b/boost/move/detail/type_traits.hpp
+index 84686cf..15bc001 100644
+--- a/boost/move/detail/type_traits.hpp
++++ b/boost/move/detail/type_traits.hpp
+@@ -357,13 +357,13 @@
+ 
+ //BOOST_MOVE_REFERENCE_CONVERTS_FROM_TEMPORARY(T, U): true if T is a reference type and binding
+ //T to an expression of type U binds a temporary (C++23 std::reference_converts_from_temporary).
+-//Only defined if a intrinsic is available(GCC 13, Clang 19, MSVC 19.50 and newer).
++//Only defined if an intrinsic is available (GCC 13, Clang 19, MSVC 19.51 and newer).
+ #if defined(__has_builtin)
+ #  if __has_builtin(__reference_converts_from_temporary)
+ #     define BOOST_MOVE_REFERENCE_CONVERTS_FROM_TEMPORARY(T, U) __reference_converts_from_temporary(T, U)
+ #  endif
+ #endif
+-#if !defined(BOOST_MOVE_REFERENCE_CONVERTS_FROM_TEMPORARY) && defined(BOOST_MSVC) && (BOOST_MSVC >= 1950)
++#if !defined(BOOST_MOVE_REFERENCE_CONVERTS_FROM_TEMPORARY) && defined(BOOST_MSVC) && (BOOST_MSVC >= 1951)
+ #  define BOOST_MOVE_REFERENCE_CONVERTS_FROM_TEMPORARY(T, U) __reference_converts_from_temporary(T, U)
+ #endif
+ 
