@@ -18,9 +18,24 @@ class QuillConan(ConanFile):
     topics = ("logging", "log", "async", "header-only")
     package_type = "header-library"
     settings = "os", "arch", "compiler", "build_type"
+    options = {
+        "with_fmt": [True, False],
+    }
+    default_options = {
+        "with_fmt": False,
+    }
+
+    def config_options(self):
+        if Version(self.version) < "15.0.0":
+            del self.options.with_fmt
 
     def layout(self):
         basic_layout(self, src_folder="src")
+
+    def requirements(self):
+        # The bundled fmt is the default: it has its own namespace, so it cannot conflict with the fmt package
+        if self.options.get_safe("with_fmt"):
+            self.requires("fmt/12.2.1", transitive_headers=True, transitive_libs=True)
 
     def package_id(self):
         self.info.clear()
@@ -51,10 +66,15 @@ class QuillConan(ConanFile):
             os.path.join(self.source_folder, "include"),
             os.path.join(self.package_folder, "include"),
         )
+        # Source of the program that prints compact log files, since 15.0.0
+        copy(self, "quill_cat.cpp", os.path.join(self.source_folder, "tools"), os.path.join(self.package_folder, "res"))
 
     def package_info(self):
         self.cpp_info.bindirs = []
         self.cpp_info.libdirs = []
+
+        if self.options.get_safe("with_fmt"):
+            self.cpp_info.defines.append("QUILL_FMT_EXTERNAL")
 
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs.append("pthread")
