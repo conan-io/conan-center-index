@@ -4,7 +4,7 @@ from conan import ConanFile
 from conan.errors import ConanInvalidConfiguration
 from conan.tools.build import check_min_cppstd
 from conan.tools.cmake import CMake, CMakeToolchain, cmake_layout
-from conan.tools.files import copy, get, replace_in_file
+from conan.tools.files import copy, get, rmdir
 from conan.tools.scm import Version
 
 required_conan_version = ">=1.53.0"
@@ -36,9 +36,10 @@ class LibsolaceConan(ConanFile):
     @property
     def _compilers_minimum_version(self):
         return {
-            "gcc": "7",
-            "clang": "5",
-            "apple-clang": "9",
+            "gcc": "8",
+            "clang": "7",
+            "apple-clang": "12",
+            "msvc": "192",
         }
 
     def config_options(self):
@@ -53,9 +54,6 @@ class LibsolaceConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def validate(self):
-        if self.settings.os == "Windows":
-            raise ConanInvalidConfiguration("This library is not yet compatible with Windows")
-
         if self.settings.compiler.cppstd:
             check_min_cppstd(self, self._min_cppstd)
 
@@ -71,16 +69,12 @@ class LibsolaceConan(ConanFile):
     def generate(self):
         tc = CMakeToolchain(self)
         tc.cache_variables["PKG_CONFIG"] = False
-        tc.cache_variables["SOLACE_GTEST_SUPPORT"] = False
+        tc.cache_variables["SOLACE_VERSION"] = str(self.version)
+        tc.cache_variables["SOLACE_BUILD_TESTS"] = False
+        tc.cache_variables["SOLACE_BUILD_EXAMPLES"] = False
         tc.generate()
 
-    def _patch_sources(self):
-        replace_in_file(self, os.path.join(self.source_folder, "CMakeLists.txt"),
-                        "include(${CMAKE_BINARY_DIR}/conanbuildinfo.cmake)\nconan_basic_setup()",
-                        "")
-
     def build(self):
-        self._patch_sources()
         cmake = CMake(self)
         cmake.configure()
         cmake.build()
@@ -91,8 +85,11 @@ class LibsolaceConan(ConanFile):
         copy(self, "LICENSE",
              dst=os.path.join(self.package_folder, "licenses"),
              src=self.source_folder)
+        rmdir(self, os.path.join(self.package_folder, "lib", "cmake"))
 
     def package_info(self):
         self.cpp_info.libs = ["solace"]
+        if self.options.shared:
+            self.cpp_info.defines.append("SOLACE_SHARED")
         if self.settings.os in ["Linux", "FreeBSD"]:
             self.cpp_info.system_libs.append("m")
