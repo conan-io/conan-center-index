@@ -155,8 +155,10 @@ class GlfwConan(ConanFile):
         replace_in_file(self, os.path.join(self.source_folder, "src", "CMakeLists.txt"),
                         "POSITION_INDEPENDENT_CODE ON", "")
         # don't force static link to libgcc if MinGW
-        replace_in_file(self, os.path.join(self.source_folder, "src", "CMakeLists.txt"),
-                        "target_link_libraries(glfw PRIVATE \"-static-libgcc\")", "")
+        # (This flag has been dropped in v3.5.1 with dropping original mingw support)
+        if Version(self.version) < "3.5.1":
+            replace_in_file(self, os.path.join(self.source_folder, "src", "CMakeLists.txt"),
+                            "target_link_libraries(glfw PRIVATE \"-static-libgcc\")", "")
 
         # Allow to link vulkan-loader into shared glfw
         if self.options.get_safe("vulkan_static"):
