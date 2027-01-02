@@ -1,4 +1,7 @@
 sources:
+  "6.0.0":
+    sha256: "e23b8c4976544fe8786fef294c2ccfb4d4f0497f94f6403e2cf4ceecfffdee86"
+    url: "https://github.com/bshoshany/thread-pool/archive/refs/tags/v6.0.0.tar.gz"
   "5.1.0":
     sha256: "54378fb9cbeaee72996d3f8761469c43bb7dd2d4b07faec6d29a68277bd91a51"
     url: "https://github.com/bshoshany/thread-pool/archive/refs/tags/v5.1.0.tar.gz"
