@@ -39,11 +39,11 @@ class Gm2calcConan(ConanFile):
         cmake_layout(self, src_folder="src")
 
     def requirements(self):
-        self.requires("boost/[>=1.83.0 <2]")
-        self.requires("eigen/3.4.0", transitive_headers=True)
+        self.requires("boost/[>=1.37.0 <=1.83.0]")
+        self.requires("eigen/[>=3.3 <6]", transitive_headers=True)
 
     def validate(self):
-        check_min_cppstd(self, 11)
+        check_min_cppstd(self, 17)
 
     def source(self):
         get(self, **self.conan_data["sources"][self.version], strip_root=True)
