@@ -33,9 +33,10 @@ class QuillConan(ConanFile):
         basic_layout(self, src_folder="src")
 
     def requirements(self):
-        # The bundled fmt is the default: it has its own namespace, so it cannot conflict with the fmt package
+        # The bundled fmt is the default: it has its own namespace, so it cannot conflict with the fmt package.
+        # Quill 15 works with any fmt 12 and stops the build with an error for any other major version.
         if self.options.get_safe("with_fmt"):
-            self.requires("fmt/12.2.1", transitive_headers=True, transitive_libs=True)
+            self.requires("fmt/[>=12 <13]", transitive_headers=True, transitive_libs=True)
 
     def package_id(self):
         self.info.clear()
